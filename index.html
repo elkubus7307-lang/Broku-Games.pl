@@ -6,383 +6,368 @@
   <title>BrokułGames — Portal Gier</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --panel: #131a26;
-      --panel-2: #1a2436;
-      --accent: #22c55e;
-      --accent-hover: #16a34a;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --border: #263248;
-      --danger: #ef4444;
-      --ok: #22c55e;
+      --bg-deep: #0b0d1e;
+      --bg-sidebar: #11142c;
+      --bg-card: #171b38;
+      --bg-card-2: #1f254b;
+      --accent-yellow: #facc15;
+      --accent-yellow-hover: #eab308;
+      --accent-green: #22c55e;
+      --accent-pink: #ec4899;
+      --text: #f8fafc;
+      --muted: #9aa3c7;
+      --border: rgba(255, 255, 255, 0.08);
+      --danger: #f87171;
+      --ok: #4ade80;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: radial-gradient(circle at top, #152238 0%, var(--bg) 55%);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(236, 72, 153, 0.14), transparent 32%),
+        radial-gradient(circle at 88% 18%, rgba(250, 204, 21, 0.11), transparent 35%),
+        radial-gradient(circle at 75% 85%, rgba(99, 102, 241, 0.18), transparent 40%),
+        var(--bg-deep);
       color: var(--text);
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    header {
+    /* ================= EKRAN LOGOWANIA / REJESTRACJI ================= */
+    .auth-screen {
+      min-height: 100vh;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      animation: screenEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .auth-screen.is-leaving {
+      animation: screenExit 0.28s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes screenEnter {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes screenExit {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.985);
+      }
+    }
+
+    @keyframes cardPop {
+      from {
+        opacity: 0;
+        transform: translateX(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .auth-layout {
+      width: 100%;
+      max-width: 1020px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .auth-left {
+      background: rgba(23, 27, 56, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      animation: cardPop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .auth-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--accent-yellow);
+      margin-bottom: 18px;
+    }
+
+    .auth-mode-switch {
+      animation: formFade 0.24s ease;
+    }
+
+    @keyframes formFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-left h1 {
+      margin: 0 0 8px;
+      font-size: 1.85rem;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-subtitle {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .field-group {
+      margin-bottom: 16px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #d6dcf5;
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 12px 46px 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--bg-deep);
+      color: var(--text);
+      font-size: 0.96rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .input-wrap input.no-eye {
+      padding-right: 14px;
+    }
+
+    .input-wrap input:focus {
+      outline: none;
+      border-color: var(--accent-yellow);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.16);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .eye-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-yellow {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent-yellow);
+      color: #161829;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 8px 22px rgba(250, 204, 21, 0.22);
+    }
+
+    .btn-yellow:hover {
+      background: var(--accent-yellow-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-yellow:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    .auth-msg {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .auth-msg.ok {
+      color: var(--ok);
+    }
+
+    .auth-msg.err {
+      color: var(--danger);
+    }
+
+    .switch-line {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0 4px;
+      color: var(--accent-yellow);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .link-btn:hover {
+      color: #fde047;
+    }
+
+    .auth-right {
+      background: linear-gradient(160deg, rgba(31, 37, 75, 0.92), rgba(18, 22, 46, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 16px;
-      padding: 18px 24px;
-      background: rgba(19, 26, 38, 0.9);
-      border-bottom: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .info-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(250, 204, 21, 0.12);
+      color: var(--accent-yellow);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      width: fit-content;
+      margin-bottom: 16px;
+    }
+
+    .auth-right h2 {
+      margin: 0 0 12px;
+      font-size: 1.55rem;
+    }
+
+    .auth-right p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .info-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 20px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .info-list li {
+      background: rgba(11, 13, 30, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+
+    .info-footer-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* ================= PORTAL PO ZALOGOWANIU (STYL KIWILAND) ================= */
+    .portal-shell {
+      display: none;
+      min-height: 100vh;
+      grid-template-columns: 220px 1fr;
+    }
+
+    .portal-shell.active {
+      display: grid;
+      animation: screenEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       position: sticky;
       top: 0;
-      backdrop-filter: blur(8px);
+      height: 100vh;
     }
 
-    .brand {
+    .logo-top {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
+      padding: 4px 8px 22px;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
     }
 
-    .brand span.badge {
-      font-size: 0.72rem;
-      background: rgba(34, 197, 94, 0.15);
-      color: var(--accent);
-      border: 1px solid rgba(34, 197, 94, 0.4);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .user-box {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 0.95rem;
-    }
-
-    main {
-      max-width: 980px;
-      margin: 32px auto;
-      padding: 0 20px 48px;
+    .logo-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-yellow), var(--accent-green));
       display: grid;
-      gap: 24px;
-    }
-
-    .hero {
-      background: linear-gradient(135deg, var(--panel), var(--panel-2));
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-    }
-
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: 2rem;
-    }
-
-    .hero p {
-      margin: 0;
-      color: var(--muted);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 20px;
-    }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-    }
-
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.2rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.88rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      margin-bottom: 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
+      place-items: center;
+      color: #11142c;
       font-size: 0.95rem;
-    }
-
-    input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    button {
-      cursor: pointer;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 16px;
-      font-weight: 700;
-      font-size: 0.95rem;
-      transition: background 0.15s ease, transform 0.05s ease;
-    }
-
-    button:active {
-      transform: scale(0.99);
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: var(--accent);
-      color: #06210f;
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      color: #ffffff;
-    }
-
-    .btn-secondary {
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .status {
-      min-height: 22px;
-      margin-top: 10px;
-      font-size: 0.9rem;
-    }
-
-    .status.ok { color: var(--ok); }
-    .status.err { color: var(--danger); }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-top: 14px;
-    }
-
-    .game-tile {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-    }
-
-    .game-tile h3 {
-      margin: 0 0 6px;
-      font-size: 1.05rem;
-    }
-
-    .game-tile p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">
-      <span>🥦 BrokułGames</span>
-      <span class="badge">LIVE</span>
-    </div>
-    <div class="user-box">
-      <span id="current-user">Gość (niezalogowany)</span>
-      <button id="logout-btn" class="btn-secondary" style="display:none; padding: 7px 12px; font-size: 0.85rem;">Wyloguj</button>
-    </div>
-  </header>
-
-  <main>
-    <section class="hero">
-      <h1>Witaj w BrokułGames</h1>
-      <p>Załóż konto gracza lub zaloguj się, aby zapisać swój profil w bazie danych Supabase.</p>
-    </section>
-
-    <section class="grid-2" id="auth-section">
-      <div class="card">
-        <h2>Zarejestruj się</h2>
-        <form id="register-form">
-          <label for="reg-username">Nick gracza</label>
-          <input id="reg-username" type="text" minlength="3" maxlength="24" placeholder="np. BrokulowyGracz" required />
-
-          <label for="reg-password">Hasło</label>
-          <input id="reg-password" type="password" minlength="4" placeholder="Minimum 4 znaki" required />
-
-          <button type="submit" class="btn-primary">Zarejestruj się</button>
-          <div id="reg-status" class="status"></div>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Zaloguj się</h2>
-        <form id="login-form">
-          <label for="login-username">Nick gracza</label>
-          <input id="login-username" type="text" placeholder="Twój nick" required />
-
-          <label for="login-password">Hasło</label>
-          <input id="login-password" type="password" placeholder="Twoje hasło" required />
-
-          <button type="submit" class="btn-primary">Zaloguj się</button>
-          <div id="login-status" class="status"></div>
-        </form>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Strefa gier</h2>
-      <p style="color: var(--muted); margin: 0;">Tutaj w kolejnych krokach dodamy Twoje gry przeglądarkowe.</p>
-      <div class="games-grid" id="games-area">
-        <div class="game-tile">
-          <h3>Gra #1 — Wkrótce</h3>
-          <p>Miejsce na pierwszą grę w BrokułGames.</p>
-        </div>
-        <div class="game-tile">
-          <h3>Gra #2 — Wkrótce</h3>
-          <p>Kolejna gra do dodania.</p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-    const SUPABASE_URL = 'https://mcyqufxftgdezewicpkq.supabase.co';
-    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_cTy2_-ywn06WmSST1_xlPA_98Sn9qWO';
-
-    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
-    const regForm = document.getElementById('register-form');
-    const loginForm = document.getElementById('login-form');
-    const logoutBtn = document.getElementById('logout-btn');
-    const currentUserEl = document.getElementById('current-user');
-    const regStatus = document.getElementById('reg-status');
-    const loginStatus = document.getElementById('login-status');
-
-    async function hashPassword(password) {
-      const encoder = new TextEncoder();
-      const data = encoder.encode(password);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-      const hashArray = Array.from(new Uint8Array(hashBuffer));
-      return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
-    }
-
-    function setLoggedInUser(username) {
-      if (username) {
-        currentUserEl.textContent = `Zalogowany: ${username}`;
-        logoutBtn.style.display = 'inline-block';
-        localStorage.setItem('brokulgames_user', username);
-      } else {
-        currentUserEl.textContent = 'Gość (niezalogowany)';
-        logoutBtn.style.display = 'none';
-        localStorage.removeItem('brokulgames_user');
-      }
-    }
-
-    const savedUser = localStorage.getItem('brokulgames_user');
-    if (savedUser) {
-      setLoggedInUser(savedUser);
-    }
-
-    regForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      regStatus.className = 'status';
-      regStatus.textContent = 'Rejestrowanie...';
-
-      const username = document.getElementById('reg-username').value.trim();
-      const password = document.getElementById('reg-password').value;
-
-      try {
-        const passwordHash = await hashPassword(password);
-
-        const { error } = await supabase
-          .from('players')
-          .insert([{ username, password_hash: passwordHash }]);
-
-        if (error) {
-          if (error.code === '23505') {
-            regStatus.className = 'status err';
-            regStatus.textContent = 'Ten nick jest już zajęty. Wybierz inny.';
-          } else {
-            regStatus.className = 'status err';
-            regStatus.textContent = `Błąd rejestracji: ${error.message}`;
-          }
-          return;
-        }
-
-        regStatus.className = 'status ok';
-        regStatus.textContent = 'Konto utworzone! Możesz się teraz zalogować.';
-        regForm.reset();
-      } catch (err) {
-        regStatus.className = 'status err';
-        regStatus.textContent = 'Nieoczekiwany błąd podczas rejestracji.';
-      }
-    });
-
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      loginStatus.className = 'status';
-      loginStatus.textContent = 'Logowanie...';
-
-      const username = document.getElementById('login-username').value.trim();
-      const password = document.getElementById('login-password').value;
-
-      try {
-        const passwordHash = await hashPassword(password);
-
-        const { data, error } = await supabase
-          .from('players')
-          .select('username, password_hash')
-          .eq('username', username)
-          .maybeSingle();
-
-        if (error) {
-          loginStatus.className = 'status err';
-          loginStatus.textContent = `Błąd logowania: ${error.message}`;
-          return;
-        }
-
-        if (!data || data.password_hash !== passwordHash) {
-          loginStatus.className = 'status err';
-          loginStatus.textContent = 'Nieprawidłowy nick lub hasło.';
-          return;
-        }
-
-        setLoggedInUser(data.username);
-        loginStatus.className = 'status ok';
-        loginStatus.textContent = `Zalogowano jako ${data.username}!`;
-        loginForm.reset();
-      } catch (err) {
-        loginStatus.className = 'status err';
-        loginStatus.textContent = 'Nieoczekiwany błąd podczas logowania.';
-      }
-    });
-
-    logoutBtn.addEventListener('click', () => {
-      setLoggedInUser(null);
-      loginStatus.className = 'status';
-      loginStatus.textContent = 'Wylogowano.';
-    });
-  </script>
-</body>
-</html>
+    
