@@ -30,9 +30,11 @@ export function openSnakeGame(container) {
         height: 100vh;
         z-index: 9999;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 76px 20px 20px;
+        gap: 14px;
+        padding: 68px 16px 20px;
         box-sizing: border-box;
         overflow: auto;
         font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -138,15 +140,6 @@ export function openSnakeGame(container) {
         user-select: none;
       }
 
-      #snake-layout {
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
-        gap: 20px;
-        flex-wrap: wrap;
-        max-width: 100%;
-      }
-
       #snake-board-wrap {
         position: relative;
         border-radius: 20px;
@@ -164,42 +157,6 @@ export function openSnakeGame(container) {
         display: block;
         border-radius: 12px;
         box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.08);
-      }
-
-      #snake-leaderboard-box {
-        width: 250px;
-        min-height: 220px;
-        background: rgba(16, 38, 20, 0.92);
-        border: 2px solid rgba(255, 255, 255, 0.28);
-        border-radius: 18px;
-        padding: 16px;
-        color: #f0fdf4;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-        backdrop-filter: blur(6px);
-        box-sizing: border-box;
-      }
-
-      #snake-leaderboard-title {
-        font-weight: 900;
-        font-size: 1.08rem;
-        color: #fde047;
-        margin-bottom: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      #snake-leaderboard-list {
-        margin: 0;
-        padding-left: 20px;
-        display: grid;
-        gap: 8px;
-        font-size: 0.93rem;
-      }
-
-      #snake-leaderboard-list li {
-        color: #dcfce7;
-        line-height: 1.35;
       }
 
       .snake-lobby-bar {
@@ -286,6 +243,269 @@ export function openSnakeGame(container) {
       .snake-primary-btn:active {
         transform: scale(0.98);
       }
+
+      /* Dolny pasek przycisków (SKLEP, RANKING) */
+      .snake-bottom-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 2px;
+      }
+
+      .snake-cream-btn {
+        position: relative;
+        height: 48px;
+        min-width: 170px;
+        padding: 0 20px;
+        border-radius: 12px;
+        border: 2px solid #23331d;
+        background: #fff8df;
+        color: #1e2919;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 900;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: 0 5px 0 #162312, 0 10px 18px rgba(0, 0, 0, 0.35);
+        transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      }
+
+      .snake-cream-btn::before,
+      .snake-cream-btn::after {
+        content: '•';
+        font-size: 0.85rem;
+        color: #1e2919;
+        line-height: 1;
+      }
+
+      .snake-cream-btn:hover {
+        background: #fffbeb;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 0 #162312, 0 12px 20px rgba(0, 0, 0, 0.4);
+      }
+
+      .snake-cream-btn:active {
+        transform: translateY(3px);
+        box-shadow: 0 2px 0 #162312;
+      }
+
+      /* Modal RANKING w stylu z obrazka */
+      #snake-rank-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 10050;
+        background: rgba(8, 20, 12, 0.65);
+        backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
+      }
+
+      #snake-rank-modal.hidden {
+        display: none;
+      }
+
+      .snake-rank-card {
+        width: 100%;
+        max-width: 470px;
+        max-height: 86vh;
+        display: flex;
+        flex-direction: column;
+        border-radius: 20px;
+        border: 3px solid #1d2b18;
+        background: #fff8e2;
+        box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+      }
+
+      .snake-rank-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px;
+        background-color: #f3e1ab;
+        background-image: repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.34) 0px,
+          rgba(255, 255, 255, 0.34) 10px,
+          transparent 10px,
+          transparent 22px
+        );
+        border-bottom: 3px solid #1d2b18;
+      }
+
+      .snake-rank-heading {
+        margin: 0;
+        font-size: 1.65rem;
+        font-weight: 900;
+        letter-spacing: 1px;
+        color: #1c2817;
+        text-transform: uppercase;
+      }
+
+      #snake-rank-close {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px solid #1c2817;
+        background: #fff8e2;
+        color: #1c2817;
+        font-size: 1.35rem;
+        font-weight: 900;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 3px 0 #1c2817;
+        transition: transform 0.15s ease, background 0.15s ease;
+      }
+
+      #snake-rank-close:hover {
+        background: #fee2e2;
+        transform: scale(1.06);
+      }
+
+      .snake-rank-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        padding: 12px 16px;
+        background: #fff8e2;
+        border-bottom: 2px solid rgba(29, 43, 24, 0.18);
+      }
+
+      .snake-rank-tab {
+        height: 36px;
+        border-radius: 10px;
+        border: 2px solid #24331e;
+        background: #efe2be;
+        color: #24331e;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 900;
+        letter-spacing: 0.6px;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 3px 0 #24331e;
+        transition: transform 0.14s ease, background 0.14s ease;
+      }
+
+      .snake-rank-tab.active {
+        background: #f5b927;
+        color: #1c2817;
+      }
+
+      .snake-rank-tab:hover {
+        transform: translateY(-1px);
+      }
+
+      .snake-rank-body {
+        padding: 14px 16px 18px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .snake-rank-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 14px;
+        border-radius: 14px;
+        border: 2px solid #24331e;
+        background: #fffdf5;
+        box-shadow: 0 3px 0 rgba(29, 43, 24, 0.25);
+      }
+
+      .snake-rank-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .snake-rank-pos {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 2px solid #24331e;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+        background: #e5e7eb;
+        color: #1f2937;
+      }
+
+      .snake-rank-pos.pos-1 {
+        background: #f5b927;
+        color: #1c2817;
+      }
+
+      .snake-rank-pos.pos-2 {
+        background: #cbd5e1;
+        color: #1e293b;
+      }
+
+      .snake-rank-pos.pos-3 {
+        background: #d9824b;
+        color: #1c1917;
+      }
+
+      .snake-rank-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 2px solid #24331e;
+        background: linear-gradient(135deg, #fde047, #65a30d);
+        color: #142610;
+        font-weight: 900;
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .snake-rank-name {
+        font-weight: 900;
+        font-size: 1.05rem;
+        color: #1c2817;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .snake-rank-score {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 900;
+        font-size: 1.1rem;
+        color: #1c2817;
+        flex-shrink: 0;
+      }
+
+      .snake-rank-msg {
+        text-align: center;
+        padding: 16px;
+        font-weight: 800;
+        color: #374151;
+      }
     `;
     document.head.appendChild(style);
   }
@@ -307,30 +527,45 @@ export function openSnakeGame(container) {
         </div>
       </div>
 
-      <div id="snake-layout">
-        <div id="snake-board-wrap">
-          <canvas id="snake-canvas"></canvas>
+      <div id="snake-board-wrap">
+        <canvas id="snake-canvas"></canvas>
 
-          <div id="snake-lobby-bar" class="snake-lobby-bar">
-            <div class="snake-subtitle">Steruj strzałkami lub WASD</div>
-            <button id="snake-start-btn" class="snake-primary-btn" type="button">▶ ZAGRAJ</button>
-          </div>
-
-          <div id="snake-gameover-overlay" class="snake-overlay hidden">
-            <h2 class="snake-title">KONIEC GRY</h2>
-            <div class="snake-subtitle" id="snake-final-stats">🍎 0  •  ⏱️ 00:00</div>
-            <button id="snake-restart-btn" class="snake-primary-btn" type="button">↻ ZAGRAJ PONOWNIE</button>
-          </div>
+        <div id="snake-lobby-bar" class="snake-lobby-bar">
+          <div class="snake-subtitle">Steruj strzałkami lub WASD</div>
+          <button id="snake-start-btn" class="snake-primary-btn" type="button">▶ ZAGRAJ</button>
         </div>
 
-        <aside id="snake-leaderboard-box">
-          <div id="snake-leaderboard-title">
-            <span>🏆 Topka Snake</span>
+        <div id="snake-gameover-overlay" class="snake-overlay hidden">
+          <h2 class="snake-title">KONIEC GRY</h2>
+          <div class="snake-subtitle" id="snake-final-stats">🍎 0  •  ⏱️ 00:00</div>
+          <button id="snake-restart-btn" class="snake-primary-btn" type="button">↻ ZAGRAJ PONOWNIE</button>
+        </div>
+      </div>
+
+      <div class="snake-bottom-actions">
+        <button id="snake-shop-btn" class="snake-cream-btn" type="button">
+          <span>🛒 SKLEP</span>
+        </button>
+        <button id="snake-rank-btn" class="snake-cream-btn" type="button">
+          <span>📊 RANKING</span>
+        </button>
+      </div>
+
+      <div id="snake-rank-modal" class="hidden">
+        <div class="snake-rank-card">
+          <div class="snake-rank-header">
+            <h2 class="snake-rank-heading">RANKING</h2>
+            <button id="snake-rank-close" type="button" title="Zamknij ranking">×</button>
           </div>
-          <ol id="snake-leaderboard-list">
-            <li>Ładowanie topki...</li>
-          </ol>
-        </aside>
+          <div class="snake-rank-tabs">
+            <button type="button" class="snake-rank-tab active" data-rank-tab="classic">CLASSIC</button>
+            <button type="button" class="snake-rank-tab" data-rank-tab="fast">FAST</button>
+            <button type="button" class="snake-rank-tab" data-rank-tab="walls">WALLS</button>
+          </div>
+          <div id="snake-rank-body" class="snake-rank-body">
+            <div class="snake-rank-msg">Ładowanie rankingu...</div>
+          </div>
+        </div>
       </div>
     </div>
   `;
@@ -345,16 +580,21 @@ export function openSnakeGame(container) {
   const startBtn = document.getElementById('snake-start-btn');
   const restartBtn = document.getElementById('snake-restart-btn');
   const finalStatsEl = document.getElementById('snake-final-stats');
-  const leaderboardListEl = document.getElementById('snake-leaderboard-list');
+  const shopBtn = document.getElementById('snake-shop-btn');
+  const rankBtn = document.getElementById('snake-rank-btn');
+  const rankModal = document.getElementById('snake-rank-modal');
+  const rankCloseBtn = document.getElementById('snake-rank-close');
+  const rankBodyEl = document.getElementById('snake-rank-body');
+  const rankTabs = Array.from(document.querySelectorAll('.snake-rank-tab'));
 
+  let activeRankTab = 'classic';
   let tileSize = 32;
   let canvasSize = GRID_COUNT * tileSize;
 
   function resizeBoard() {
-    const reserveSide = window.innerWidth > 900 ? 320 : 60;
-    const maxW = window.innerWidth - reserveSide;
-    const maxH = window.innerHeight - 130;
-    const target = Math.max(300, Math.min(maxW, maxH, 680));
+    const maxW = window.innerWidth - 48;
+    const maxH = window.innerHeight - 185;
+    const target = Math.max(280, Math.min(maxW, maxH, 620));
     tileSize = Math.floor(target / GRID_COUNT);
     canvasSize = tileSize * GRID_COUNT;
     canvas.width = canvasSize;
@@ -415,25 +655,61 @@ export function openSnakeGame(container) {
     return `${m}:${s}`;
   }
 
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }[ch]));
+  }
+
+  function getActivePlayer() {
+    return (
+      localStorage.getItem('brokulgames_user') ||
+      localStorage.getItem('brokulgames_username') ||
+      localStorage.getItem('activeUser') ||
+      ''
+    ).trim();
+  }
+
   async function renderLeaderboard() {
-    if (!leaderboardListEl) return;
-    const { leaderboard, error } = await getSnakeLeaderboard(10);
+    if (!rankBodyEl) return;
+
+    if (activeRankTab !== 'classic') {
+      rankBodyEl.innerHTML = '<div class="snake-rank-msg">Ranking dla tego trybu wkrótce.</div>';
+      return;
+    }
+
+    const { leaderboard, error } = await getSnakeLeaderboard(15);
 
     if (error) {
-      leaderboardListEl.innerHTML = '<li>Nie udało się pobrać topki (sprawdź kolumnę <b>snake_best_score</b> w bazie).</li>';
+      rankBodyEl.innerHTML = `<div class="snake-rank-msg">Błąd bazy: ${escapeHtml(error.message || 'sprawdź kolumnę snake_best_score i RLS')}</div>`;
       return;
     }
 
     if (!leaderboard.length) {
-      leaderboardListEl.innerHTML = '<li>Brak wyników w bazie.</li>';
+      rankBodyEl.innerHTML = '<div class="snake-rank-msg">Brak wyników w bazie.</div>';
       return;
     }
 
-    leaderboardListEl.innerHTML = leaderboard
-      .map(
-        (entry) =>
-          `<li><strong>${entry.username}</strong> — ${entry.bestScore} 🍎</li>`
-      )
+    rankBodyEl.innerHTML = leaderboard
+      .map((entry, idx) => {
+        const pos = idx + 1;
+        const posClass = pos === 1 ? 'pos-1' : pos === 2 ? 'pos-2' : pos === 3 ? 'pos-3' : '';
+        const initial = escapeHtml((entry.username || '?').charAt(0).toUpperCase());
+        return `
+          <div class="snake-rank-row">
+            <div class="snake-rank-left">
+              <span class="snake-rank-pos ${posClass}">${pos}</span>
+              <span class="snake-rank-avatar">${initial}</span>
+              <span class="snake-rank-name">${escapeHtml(entry.username)}</span>
+            </div>
+            <span class="snake-rank-score">🍎 ${entry.bestScore}</span>
+          </div>
+        `;
+      })
       .join('');
   }
 
@@ -505,23 +781,33 @@ export function openSnakeGame(container) {
   }
 
   function triggerGameOver() {
+    if (mode === 'gameover') return;
     mode = 'gameover';
     stopTimer();
-    const player = localStorage.getItem('brokulgames_user');
-    finalStatsEl.textContent = `🍎 ${score}  •  ⏱️ ${formatTime(elapsedSeconds)}`;
 
-    if (player) {
-      saveSnakeBestScore(player, score).then(({ bestScore, updated }) => {
-        finalStatsEl.textContent = updated
-          ? `🍎 ${score}  •  ⏱️ ${formatTime(elapsedSeconds)}  •  🏆 Nowy rekord: ${bestScore}`
-          : `🍎 ${score}  •  ⏱️ ${formatTime(elapsedSeconds)}  •  🏆 Rekord: ${bestScore}`;
-        renderLeaderboard();
-      });
-    } else {
+    const finalScore = score;
+    const finalTime = formatTime(elapsedSeconds);
+    const player = getActivePlayer();
+
+    finalStatsEl.textContent = `🍎 ${finalScore}  •  ⏱️ ${finalTime}`;
+    gameOverOverlay.classList.remove('hidden');
+
+    if (!player) {
+      finalStatsEl.textContent = `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  ⚠️ Brak zalogowanego gracza`;
       renderLeaderboard();
+      return;
     }
 
-    gameOverOverlay.classList.remove('hidden');
+    saveSnakeBestScore(player, finalScore).then(({ bestScore, updated, error }) => {
+      if (error) {
+        finalStatsEl.textContent = `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  ⚠️ ${escapeHtml(error.message || 'Błąd zapisu')}`;
+      } else {
+        finalStatsEl.textContent = updated
+          ? `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${bestScore}`
+          : `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${bestScore}`;
+      }
+      renderLeaderboard();
+    });
   }
 
   function stepLogic() {
@@ -746,6 +1032,11 @@ export function openSnakeGame(container) {
   }
 
   function handleKey(e) {
+    if (e.key === 'Escape' && !rankModal.classList.contains('hidden')) {
+      rankModal.classList.add('hidden');
+      return;
+    }
+
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
       e.preventDefault();
     }
@@ -772,6 +1063,33 @@ export function openSnakeGame(container) {
   startBtn.addEventListener('click', startGame);
   restartBtn.addEventListener('click', startGame);
   backBtn.addEventListener('click', goToLobby);
+
+  shopBtn.addEventListener('click', () => {
+    // Na razie sam przycisk SKLEP bez menu
+  });
+
+  rankBtn.addEventListener('click', () => {
+    rankModal.classList.remove('hidden');
+    renderLeaderboard();
+  });
+
+  rankCloseBtn.addEventListener('click', () => {
+    rankModal.classList.add('hidden');
+  });
+
+  rankModal.addEventListener('click', (e) => {
+    if (e.target === rankModal) {
+      rankModal.classList.add('hidden');
+    }
+  });
+
+  rankTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeRankTab = tab.dataset.rankTab || 'classic';
+      rankTabs.forEach((t) => t.classList.toggle('active', t === tab));
+      renderLeaderboard();
+    });
+  });
 
   resetState();
   mode = 'menu';

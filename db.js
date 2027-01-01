@@ -32,45 +32,86 @@ export async function findPlayerByUsername(username) {
   return { data, error };
 }
 
-export async function getSnakeBestScore(username) {
-  if (!username) return { bestScore: 0, error: null };
+async function resolvePlayerRow(username) {
+  if (!username) return { row: null, error: null };
 
-  const { data, error } = await supabase
+  const exact = await supabase
     .from('players')
-    .select('snake_best_score')
+    .select('id, username, snake_best_score')
     .eq('username', username)
     .maybeSingle();
 
-  if (error) return { bestScore: 0, error };
-  return { bestScore: Number(data?.snake_best_score ?? 0), error: null };
+  if (exact.error) {
+    return { row: null, error: exact.error };
+  }
+  if (exact.data) {
+    return { row: exact.data, error: null };
+  }
+
+  const caseInsensitive = await supabase
+    .from('players')
+    .select('id, username, snake_best_score')
+    .ilike('username', username)
+    .limit(1)
+    .maybeSingle();
+
+  if (caseInsensitive.error) {
+    return { row: null, error: caseInsensitive.error };
+  }
+
+  return { row: caseInsensitive.data || null, error: null };
+}
+
+export async function getSnakeBestScore(username) {
+  if (!username) return { bestScore: 0, error: null };
+
+  const { row, error } = await resolvePlayerRow(username);
+  if (error) {
+    console.error('Błąd pobierania rekordu Snake:', error);
+    return { bestScore: 0, error };
+  }
+
+  return { bestScore: Number(row?.snake_best_score ?? 0), error: null };
 }
 
 export async function saveSnakeBestScore(username, score) {
-  if (!username) return { bestScore: 0, updated: false, error: null };
-
   const cleanScore = Math.max(0, Number(score) || 0);
-  const { bestScore: currentBest, error: readError } = await getSnakeBestScore(username);
+  if (!username) {
+    return { bestScore: cleanScore, updated: false, error: null };
+  }
+
+  const { row, error: readError } = await resolvePlayerRow(username);
   if (readError) {
+    console.error('Błąd odczytu gracza przy zapisie rekordu:', readError);
     return { bestScore: 0, updated: false, error: readError };
   }
 
+  if (!row) {
+    return { bestScore: 0, updated: false, error: { message: 'Nie znaleziono gracza w tabeli players' } };
+  }
+
+  const currentBest = Number(row.snake_best_score ?? 0);
   if (cleanScore <= currentBest) {
     return { bestScore: currentBest, updated: false, error: null };
   }
 
+  const matchCol = row.id !== undefined && row.id !== null ? 'id' : 'username';
+  const matchVal = row.id !== undefined && row.id !== null ? row.id : row.username;
+
   const { error } = await supabase
     .from('players')
     .update({ snake_best_score: cleanScore })
-    .eq('username', username);
+    .eq(matchCol, matchVal);
 
   if (error) {
+    console.error('Błąd zapisywania rekordu Snake:', error);
     return { bestScore: currentBest, updated: false, error };
   }
 
   return { bestScore: cleanScore, updated: true, error: null };
 }
 
-export async function getSnakeLeaderboard(limit = 10) {
+export async function getSnakeLeaderboard(limit = 15) {
   const { data, error } = await supabase
     .from('players')
     .select('username, snake_best_score')
@@ -78,6 +119,7 @@ export async function getSnakeLeaderboard(limit = 10) {
     .limit(limit);
 
   if (error) {
+    console.error('Błąd pobierania rankingu Snake:', error);
     return { leaderboard: [], error };
   }
 
