@@ -34,16 +34,6 @@ export function openSnakeGame(container) {
           ">Zamknij</button>
         </div>
 
-        <img
-          src="snake-baner.png"
-          alt="Obrazek gry Snake"
-          onerror="this.style.display='none'"
-          style="
-            width:100%; max-height:110px; object-fit:cover;
-            border-radius:12px; margin-bottom:12px;
-          "
-        />
-
         <div style="margin-bottom:10px; font-weight:700; color:#facc15;">
           Punkty: <span id="snake-score">0</span>
         </div>
@@ -100,11 +90,9 @@ export function openSnakeGame(container) {
   function draw() {
     ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
-    // Jedzenie
     ctx.fillStyle = '#f87171';
     ctx.fillRect(food.x * TILE_SIZE, food.y * TILE_SIZE, TILE_SIZE - 2, TILE_SIZE - 2);
 
-    // Wąż
     snake.forEach((part, index) => {
       ctx.fillStyle = index === 0 ? '#facc15' : '#22c55e';
       ctx.fillRect(part.x * TILE_SIZE, part.y * TILE_SIZE, TILE_SIZE - 2, TILE_SIZE - 2);
