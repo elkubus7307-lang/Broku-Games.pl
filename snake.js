@@ -3,23 +3,22 @@ const GRID_COUNT = 17;
 export function openSnakeGame(container) {
   if (!container) return;
 
-  // Wstrzyknięcie stylów dla animacji, tła w paski i przycisków
   const styleId = 'snake-google-styles';
   if (!document.getElementById(styleId)) {
     const style = document.createElement('style');
     style.id = styleId;
     style.textContent = `
-      @keyframes snake-bg-move {
+      @keyframes snake-bg-stream {
         0% { background-position: 0 0; }
-        100% { background-position: 120px 120px; }
+        100% { background-position: 0 180px; }
       }
       @keyframes snake-float {
         0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-6px); }
+        50% { transform: translateY(-5px); }
       }
       @keyframes snake-pulse-glow {
-        0%, 100% { box-shadow: 0 10px 25px rgba(20, 83, 45, 0.4), 0 0 0 0 rgba(250, 204, 21, 0.6); }
-        50% { box-shadow: 0 14px 30px rgba(20, 83, 45, 0.5), 0 0 0 12px rgba(250, 204, 21, 0); }
+        0%, 100% { box-shadow: 0 10px 24px rgba(10, 32, 16, 0.38), 0 0 0 0 rgba(250, 204, 21, 0.55); }
+        50% { box-shadow: 0 14px 28px rgba(10, 32, 16, 0.45), 0 0 0 10px rgba(250, 204, 21, 0); }
       }
 
       #snake-modal {
@@ -33,25 +32,16 @@ export function openSnakeGame(container) {
         justify-content: center;
         overflow: hidden;
         font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-        /* Zielony ekran w białe paski z przerwami */
-        background-color: #2f6b24;
-        background-image:
-          repeating-linear-gradient(
-            -45deg,
-            rgba(255, 255, 255, 0.22) 0px,
-            rgba(255, 255, 255, 0.22) 12px,
-            transparent 12px,
-            transparent 42px
-          ),
-          repeating-linear-gradient(
-            45deg,
-            rgba(255, 255, 255, 0.08) 0px,
-            rgba(255, 255, 255, 0.08) 6px,
-            transparent 6px,
-            transparent 24px
-          );
-        background-size: 120px 120px;
-        animation: snake-bg-move 12s linear infinite;
+        background-color: #1b3b24;
+        background-image: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.11) 0px,
+          rgba(255, 255, 255, 0.11) 24px,
+          transparent 24px,
+          transparent 90px
+        );
+        background-size: 90px 180px;
+        animation: snake-bg-stream 14s linear infinite;
       }
 
       .snake-hud-top-left {
@@ -64,36 +54,75 @@ export function openSnakeGame(container) {
         gap: 10px;
       }
 
-      .snake-hud-btn {
-        width: 44px;
+      .snake-back-btn {
         height: 44px;
+        min-width: 44px;
+        padding: 0 13px;
         border-radius: 14px;
-        border: 2px solid rgba(255, 255, 255, 0.45);
-        background: rgba(24, 62, 18, 0.85);
-        color: #fff;
-        font-size: 1.25rem;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        background: #23532c;
+        color: #f0fdf4;
+        font-size: 1.15rem;
         font-weight: 800;
         cursor: pointer;
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        justify-content: center;
-        backdrop-filter: blur(6px);
-        transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), background 0.2s ease, box-shadow 0.2s ease;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        gap: 0px;
+        overflow: hidden;
+        transition:
+          padding 0.28s cubic-bezier(.22,1,.36,1),
+          gap 0.28s cubic-bezier(.22,1,.36,1),
+          background 0.2s ease,
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
       }
 
-      .snake-hud-btn:hover {
-        transform: scale(1.1) translateX(-2px);
-        background: rgba(34, 88, 26, 0.95);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+      .snake-back-btn:hover {
+        padding: 0 16px 0 14px;
+        gap: 8px;
+        background: #2c6837;
+        border-color: rgba(255, 255, 255, 0.6);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+      }
+
+      .snake-back-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.24s cubic-bezier(.22,1,.36,1);
+      }
+
+      .snake-back-btn:hover .snake-back-arrow {
+        transform: translateX(-2px);
+      }
+
+      .snake-back-label {
+        max-width: 0;
+        opacity: 0;
+        transform: translateX(-6px);
+        white-space: nowrap;
+        font-size: 0.92rem;
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        transition:
+          max-width 0.32s cubic-bezier(.22,1,.36,1),
+          opacity 0.22s ease,
+          transform 0.32s cubic-bezier(.22,1,.36,1);
+      }
+
+      .snake-back-btn:hover .snake-back-label {
+        max-width: 150px;
+        opacity: 1;
+        transform: translateX(0);
       }
 
       .snake-hud-pill {
         height: 44px;
         padding: 0 16px;
         border-radius: 14px;
-        border: 2px solid rgba(255, 255, 255, 0.35);
-        background: rgba(24, 62, 18, 0.82);
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        background: rgba(20, 48, 26, 0.86);
         color: #fff;
         font-weight: 800;
         font-size: 1.05rem;
@@ -110,7 +139,7 @@ export function openSnakeGame(container) {
         top: 18px;
         right: 18px;
         z-index: 10020;
-        border: 2px solid rgba(255, 255, 255, 0.4);
+        border: 2px solid rgba(255, 255, 255, 0.35);
         border-radius: 14px;
         padding: 0 16px;
         height: 44px;
@@ -133,10 +162,10 @@ export function openSnakeGame(container) {
         position: relative;
         border-radius: 20px;
         padding: 12px;
-        background: #3d7d2f;
+        background: #2f6434;
         box-shadow:
           0 22px 60px rgba(0, 0, 0, 0.45),
-          inset 0 2px 0 rgba(255, 255, 255, 0.25);
+          inset 0 2px 0 rgba(255, 255, 255, 0.2);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -148,11 +177,30 @@ export function openSnakeGame(container) {
         box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.08);
       }
 
+      .snake-lobby-bar {
+        position: absolute;
+        bottom: 26px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        transition: opacity 0.24s ease, transform 0.24s ease;
+      }
+
+      .snake-lobby-bar.hidden {
+        opacity: 0;
+        transform: translate(-50%, 10px);
+        pointer-events: none;
+      }
+
       .snake-overlay {
         position: absolute;
         inset: 12px;
         border-radius: 12px;
-        background: rgba(20, 52, 16, 0.52);
+        background: rgba(18, 42, 22, 0.56);
         backdrop-filter: blur(4px);
         display: flex;
         flex-direction: column;
@@ -170,44 +218,47 @@ export function openSnakeGame(container) {
 
       .snake-title {
         margin: 0;
-        font-size: clamp(2.2rem, 6vw, 3.6rem);
+        font-size: clamp(1.9rem, 5vw, 2.8rem);
         font-weight: 900;
         color: #ffffff;
         letter-spacing: 2px;
-        text-shadow: 0 6px 0 #1f4d18, 0 12px 24px rgba(0, 0, 0, 0.45);
+        text-shadow: 0 5px 0 #16361c, 0 10px 20px rgba(0, 0, 0, 0.45);
         animation: snake-float 2.6s ease-in-out infinite;
       }
 
       .snake-subtitle {
         color: #ecfccb;
         font-weight: 700;
-        font-size: 1.05rem;
-        text-shadow: 0 2px 6px rgba(0,0,0,0.45);
-        margin: -8px 0 6px;
+        font-size: 0.98rem;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(16, 38, 20, 0.72);
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+        margin: 0;
       }
 
       .snake-primary-btn {
         border: none;
         border-radius: 999px;
-        padding: 16px 46px;
-        font-size: 1.3rem;
+        padding: 15px 42px;
+        font-size: 1.25rem;
         font-weight: 900;
         letter-spacing: 1px;
         color: #14532d;
         background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
         cursor: pointer;
-        box-shadow: 0 10px 25px rgba(20, 83, 45, 0.4);
+        box-shadow: 0 10px 25px rgba(10, 32, 16, 0.38);
         animation: snake-pulse-glow 2.2s infinite;
         transition: transform 0.22s cubic-bezier(.34,1.56,.64,1), filter 0.2s ease;
       }
 
       .snake-primary-btn:hover {
-        transform: scale(1.12) translateY(-3px);
+        transform: scale(1.1);
         filter: brightness(1.06);
       }
 
       .snake-primary-btn:active {
-        transform: scale(0.98) translateY(1px);
+        transform: scale(0.98);
       }
     `;
     document.head.appendChild(style);
@@ -215,9 +266,11 @@ export function openSnakeGame(container) {
 
   container.innerHTML = `
     <div id="snake-modal">
-      <!-- Lewy górny róg: strzałka powrotu, licznik jabłek, licznik czasu -->
       <div class="snake-hud-top-left">
-        <button id="snake-back" class="snake-hud-btn" type="button" title="Powrót do startu">←</button>
+        <button id="snake-back" class="snake-back-btn" type="button" title="Powrót do lobby">
+          <span class="snake-back-arrow">←</span>
+          <span class="snake-back-label">Powrót do lobby</span>
+        </button>
         <div class="snake-hud-pill" title="Zebrane jabłka">
           <span style="font-size:1.25rem;">🍎</span>
           <span id="snake-score">0</span>
@@ -230,20 +283,17 @@ export function openSnakeGame(container) {
 
       <button id="snake-close" type="button">Zamknij ✕</button>
 
-      <!-- Plansza na środku -->
       <div id="snake-board-wrap">
         <canvas id="snake-canvas"></canvas>
 
-        <!-- Ekran startowy nad całą grą -->
-        <div id="snake-start-overlay" class="snake-overlay">
-          <h1 class="snake-title">START</h1>
+        <!-- Strona główna gry bezpośrednio nad planszą bez zasłaniania ekranem startowym -->
+        <div id="snake-lobby-bar" class="snake-lobby-bar">
           <div class="snake-subtitle">Steruj strzałkami lub WASD</div>
           <button id="snake-start-btn" class="snake-primary-btn" type="button">▶ ZAGRAJ</button>
         </div>
 
-        <!-- Ekran końca gry -->
         <div id="snake-gameover-overlay" class="snake-overlay hidden">
-          <h2 class="snake-title" style="font-size:clamp(1.9rem, 5vw, 2.8rem);">KONIEC GRY</h2>
+          <h2 class="snake-title">KONIEC GRY</h2>
           <div class="snake-subtitle" id="snake-final-stats">🍎 0  •  ⏱️ 00:00</div>
           <button id="snake-restart-btn" class="snake-primary-btn" type="button">↻ ZAGRAJ PONOWNIE</button>
         </div>
@@ -257,13 +307,12 @@ export function openSnakeGame(container) {
   const timerEl = document.getElementById('snake-timer');
   const backBtn = document.getElementById('snake-back');
   const closeBtn = document.getElementById('snake-close');
-  const startOverlay = document.getElementById('snake-start-overlay');
+  const lobbyBar = document.getElementById('snake-lobby-bar');
   const gameOverOverlay = document.getElementById('snake-gameover-overlay');
   const startBtn = document.getElementById('snake-start-btn');
   const restartBtn = document.getElementById('snake-restart-btn');
   const finalStatsEl = document.getElementById('snake-final-stats');
 
-  // Dopasowanie rozmiaru planszy do okna
   let tileSize = 32;
   let canvasSize = GRID_COUNT * tileSize;
 
@@ -278,7 +327,6 @@ export function openSnakeGame(container) {
   }
   resizeBoard();
 
-  // Ozdobne kwiatuszki i listki na kratkach
   const decorations = [];
   function generateDecorations() {
     decorations.length = 0;
@@ -309,7 +357,6 @@ export function openSnakeGame(container) {
   }
   generateDecorations();
 
-  // Stan gry
   let snake = [];
   let prevSnake = [];
   let food = { x: 12, y: 8 };
@@ -318,7 +365,7 @@ export function openSnakeGame(container) {
   let dirQueue = [];
   let score = 0;
   let elapsedSeconds = 0;
-  let mode = 'menu'; // 'menu' | 'playing' | 'gameover'
+  let mode = 'menu';
 
   const STEP_MS = 135;
   let lastFrameTime = 0;
@@ -384,18 +431,18 @@ export function openSnakeGame(container) {
     }, 1000);
   }
 
-  function goToMenu() {
-    mode = 'menu';
+  function goToLobby() {
     stopTimer();
-    resetState();
-    startOverlay.classList.remove('hidden');
-    gameOverOverlay.classList.add('hidden');
+    if (animId) cancelAnimationFrame(animId);
+    window.removeEventListener('keydown', handleKey);
+    window.removeEventListener('resize', resizeBoard);
+    container.innerHTML = '';
   }
 
   function startGame() {
     resetState();
     mode = 'playing';
-    startOverlay.classList.add('hidden');
+    lobbyBar.classList.add('hidden');
     gameOverOverlay.classList.add('hidden');
     startTimer();
   }
@@ -430,7 +477,6 @@ export function openSnakeGame(container) {
       score += 1;
       scoreEl.textContent = String(score);
       food = randomFood();
-      // Duplikujemy ogon w prevSnake, żeby płynnie wyrastał
       prevSnake.push({ ...prevSnake[prevSnake.length - 1] });
     } else {
       snake.pop();
@@ -440,13 +486,11 @@ export function openSnakeGame(container) {
   function drawBoard() {
     for (let y = 0; y < GRID_COUNT; y++) {
       for (let x = 0; x < GRID_COUNT; x++) {
-        // Kratka ciemno- i jasnozielona jak w Google Snake
         ctx.fillStyle = (x + y) % 2 === 0 ? '#aad751' : '#a2d149';
         ctx.fillRect(x * tileSize, y * tileSize, tileSize, tileSize);
       }
     }
 
-    // Rysowanie kwiatuszków i listków
     for (const d of decorations) {
       const cx = (d.x + d.ox) * tileSize;
       const cy = (d.y + d.oy) * tileSize;
@@ -491,25 +535,21 @@ export function openSnakeGame(container) {
     ctx.save();
     ctx.translate(cx, cy);
 
-    // Delikatny cień
     ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
     ctx.beginPath();
     ctx.ellipse(0, r * 0.92, r * 0.7, r * 0.25, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Jabłko (czerwone w stylu Google)
     ctx.fillStyle = '#e7471d';
     ctx.beginPath();
     ctx.arc(0, r * 0.08, r, 0, Math.PI * 2);
     ctx.fill();
 
-    // Połysk
     ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
     ctx.beginPath();
     ctx.ellipse(-r * 0.32, -r * 0.22, r * 0.22, r * 0.36, -0.45, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ogonek
     ctx.strokeStyle = '#6d4c41';
     ctx.lineWidth = Math.max(2, tileSize * 0.09);
     ctx.lineCap = 'round';
@@ -518,7 +558,6 @@ export function openSnakeGame(container) {
     ctx.quadraticCurveTo(r * 0.1, -r * 1.15, r * 0.28, -r * 1.12);
     ctx.stroke();
 
-    // Listek na jabłku
     ctx.fillStyle = '#65a30d';
     ctx.beginPath();
     ctx.ellipse(-r * 0.28, -r * 0.92, r * 0.32, r * 0.16, -0.5, 0, Math.PI * 2);
@@ -530,7 +569,6 @@ export function openSnakeGame(container) {
   function drawSnake(alpha) {
     const t = mode === 'playing' ? Math.min(1, Math.max(0, alpha)) : 1;
 
-    // Interpolowane pozycje segmentów
     const points = snake.map((curr, i) => {
       const prev = prevSnake[i] || curr;
       return {
@@ -541,7 +579,6 @@ export function openSnakeGame(container) {
 
     if (points.length === 0) return;
 
-    // Cień pod wężem
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -555,7 +592,6 @@ export function openSnakeGame(container) {
     ctx.stroke();
     ctx.restore();
 
-    // Ciało węża (niebieski jak w Google Snake)
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -568,13 +604,11 @@ export function openSnakeGame(container) {
     }
     ctx.stroke();
 
-    // Lekki jaśniejszy pas wzdłuż grzbietu
     ctx.strokeStyle = '#5b8bf5';
     ctx.lineWidth = tileSize * 0.42;
     ctx.stroke();
     ctx.restore();
 
-    // Głowa i oczy
     const head = points[0];
     const angle = Math.atan2(dir.y, dir.x);
 
@@ -582,13 +616,11 @@ export function openSnakeGame(container) {
     ctx.translate(head.x, head.y);
     ctx.rotate(angle);
 
-    // Wysuwający się języczek (gdy jest blisko jabłka lub co jakiś czas)
     if (Math.sin(pulseTime * 4) > 0.65 && mode === 'playing') {
       ctx.fillStyle = '#ef4444';
       ctx.fillRect(tileSize * 0.34, -tileSize * 0.05, tileSize * 0.24, tileSize * 0.1);
     }
 
-    // Białka oczu
     const eyeOffsetX = tileSize * 0.12;
     const eyeOffsetY = tileSize * 0.22;
     const eyeR = tileSize * 0.145;
@@ -600,7 +632,6 @@ export function openSnakeGame(container) {
     ctx.arc(eyeOffsetX, eyeOffsetY, eyeR, 0, Math.PI * 2);
     ctx.fill();
 
-    // Źrenice
     ctx.fillStyle = '#1e293b';
     ctx.beginPath();
     ctx.arc(eyeOffsetX + eyeR * 0.35, -eyeOffsetY, pupilR, 0, Math.PI * 2);
@@ -670,16 +701,12 @@ export function openSnakeGame(container) {
   window.addEventListener('resize', resizeBoard);
   startBtn.addEventListener('click', startGame);
   restartBtn.addEventListener('click', startGame);
-  backBtn.addEventListener('click', goToMenu);
+  backBtn.addEventListener('click', goToLobby);
+  closeBtn.addEventListener('click', goToLobby);
 
-  closeBtn.addEventListener('click', () => {
-    stopTimer();
-    if (animId) cancelAnimationFrame(animId);
-    window.removeEventListener('keydown', handleKey);
-    window.removeEventListener('resize', resizeBoard);
-    container.innerHTML = '';
-  });
-
-  goToMenu();
+  resetState();
+  mode = 'menu';
+  lobbyBar.classList.remove('hidden');
+  gameOverOverlay.classList.add('hidden');
   animId = requestAnimationFrame(frame);
 }
