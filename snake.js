@@ -1,3 +1,5 @@
+import { getSnakeLeaderboard, saveSnakeBestScore } from './db.js';
+
 const GRID_COUNT = 17;
 
 export function openSnakeGame(container) {
@@ -30,7 +32,9 @@ export function openSnakeGame(container) {
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
+        padding: 76px 20px 20px;
+        box-sizing: border-box;
+        overflow: auto;
         font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
         background-color: #1b3b24;
         background-image: repeating-linear-gradient(
@@ -112,7 +116,7 @@ export function openSnakeGame(container) {
       }
 
       .snake-back-btn:hover .snake-back-label {
-        max-width: 150px;
+        max-width: 190px;
         opacity: 1;
         transform: translateX(0);
       }
@@ -134,28 +138,13 @@ export function openSnakeGame(container) {
         user-select: none;
       }
 
-      #snake-close {
-        position: fixed;
-        top: 18px;
-        right: 18px;
-        z-index: 10020;
-        border: 2px solid rgba(255, 255, 255, 0.35);
-        border-radius: 14px;
-        padding: 0 16px;
-        height: 44px;
-        background: rgba(153, 27, 27, 0.88);
-        color: #fff;
-        font-weight: 800;
-        font-size: 0.95rem;
-        cursor: pointer;
-        backdrop-filter: blur(6px);
-        transition: transform 0.2s ease, background 0.2s ease;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      }
-
-      #snake-close:hover {
-        transform: scale(1.06);
-        background: #b91c1c;
+      #snake-layout {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        max-width: 100%;
       }
 
       #snake-board-wrap {
@@ -175,6 +164,42 @@ export function openSnakeGame(container) {
         display: block;
         border-radius: 12px;
         box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.08);
+      }
+
+      #snake-leaderboard-box {
+        width: 250px;
+        min-height: 220px;
+        background: rgba(16, 38, 20, 0.92);
+        border: 2px solid rgba(255, 255, 255, 0.28);
+        border-radius: 18px;
+        padding: 16px;
+        color: #f0fdf4;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(6px);
+        box-sizing: border-box;
+      }
+
+      #snake-leaderboard-title {
+        font-weight: 900;
+        font-size: 1.08rem;
+        color: #fde047;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      #snake-leaderboard-list {
+        margin: 0;
+        padding-left: 20px;
+        display: grid;
+        gap: 8px;
+        font-size: 0.93rem;
+      }
+
+      #snake-leaderboard-list li {
+        color: #dcfce7;
+        line-height: 1.35;
       }
 
       .snake-lobby-bar {
@@ -235,6 +260,7 @@ export function openSnakeGame(container) {
         background: rgba(16, 38, 20, 0.72);
         text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
         margin: 0;
+        text-align: center;
       }
 
       .snake-primary-btn {
@@ -267,7 +293,7 @@ export function openSnakeGame(container) {
   container.innerHTML = `
     <div id="snake-modal">
       <div class="snake-hud-top-left">
-        <button id="snake-back" class="snake-back-btn" type="button" title="Powrót do lobby">
+        <button id="snake-back" class="snake-back-btn" type="button" title="Powrót do lobby BrokułGames">
           <span class="snake-back-arrow">←</span>
           <span class="snake-back-label">Powrót do lobby</span>
         </button>
@@ -281,22 +307,30 @@ export function openSnakeGame(container) {
         </div>
       </div>
 
-      <button id="snake-close" type="button">Zamknij ✕</button>
+      <div id="snake-layout">
+        <div id="snake-board-wrap">
+          <canvas id="snake-canvas"></canvas>
 
-      <div id="snake-board-wrap">
-        <canvas id="snake-canvas"></canvas>
+          <div id="snake-lobby-bar" class="snake-lobby-bar">
+            <div class="snake-subtitle">Steruj strzałkami lub WASD</div>
+            <button id="snake-start-btn" class="snake-primary-btn" type="button">▶ ZAGRAJ</button>
+          </div>
 
-        <!-- Strona główna gry bezpośrednio nad planszą bez zasłaniania ekranem startowym -->
-        <div id="snake-lobby-bar" class="snake-lobby-bar">
-          <div class="snake-subtitle">Steruj strzałkami lub WASD</div>
-          <button id="snake-start-btn" class="snake-primary-btn" type="button">▶ ZAGRAJ</button>
+          <div id="snake-gameover-overlay" class="snake-overlay hidden">
+            <h2 class="snake-title">KONIEC GRY</h2>
+            <div class="snake-subtitle" id="snake-final-stats">🍎 0  •  ⏱️ 00:00</div>
+            <button id="snake-restart-btn" class="snake-primary-btn" type="button">↻ ZAGRAJ PONOWNIE</button>
+          </div>
         </div>
 
-        <div id="snake-gameover-overlay" class="snake-overlay hidden">
-          <h2 class="snake-title">KONIEC GRY</h2>
-          <div class="snake-subtitle" id="snake-final-stats">🍎 0  •  ⏱️ 00:00</div>
-          <button id="snake-restart-btn" class="snake-primary-btn" type="button">↻ ZAGRAJ PONOWNIE</button>
-        </div>
+        <aside id="snake-leaderboard-box">
+          <div id="snake-leaderboard-title">
+            <span>🏆 Topka Snake</span>
+          </div>
+          <ol id="snake-leaderboard-list">
+            <li>Ładowanie topki...</li>
+          </ol>
+        </aside>
       </div>
     </div>
   `;
@@ -306,18 +340,19 @@ export function openSnakeGame(container) {
   const scoreEl = document.getElementById('snake-score');
   const timerEl = document.getElementById('snake-timer');
   const backBtn = document.getElementById('snake-back');
-  const closeBtn = document.getElementById('snake-close');
   const lobbyBar = document.getElementById('snake-lobby-bar');
   const gameOverOverlay = document.getElementById('snake-gameover-overlay');
   const startBtn = document.getElementById('snake-start-btn');
   const restartBtn = document.getElementById('snake-restart-btn');
   const finalStatsEl = document.getElementById('snake-final-stats');
+  const leaderboardListEl = document.getElementById('snake-leaderboard-list');
 
   let tileSize = 32;
   let canvasSize = GRID_COUNT * tileSize;
 
   function resizeBoard() {
-    const maxW = window.innerWidth - 60;
+    const reserveSide = window.innerWidth > 900 ? 320 : 60;
+    const maxW = window.innerWidth - reserveSide;
     const maxH = window.innerHeight - 130;
     const target = Math.max(300, Math.min(maxW, maxH, 680));
     tileSize = Math.floor(target / GRID_COUNT);
@@ -378,6 +413,28 @@ export function openSnakeGame(container) {
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
     const s = String(sec % 60).padStart(2, '0');
     return `${m}:${s}`;
+  }
+
+  async function renderLeaderboard() {
+    if (!leaderboardListEl) return;
+    const { leaderboard, error } = await getSnakeLeaderboard(10);
+
+    if (error) {
+      leaderboardListEl.innerHTML = '<li>Nie udało się pobrać topki (sprawdź kolumnę <b>snake_best_score</b> w bazie).</li>';
+      return;
+    }
+
+    if (!leaderboard.length) {
+      leaderboardListEl.innerHTML = '<li>Brak wyników w bazie.</li>';
+      return;
+    }
+
+    leaderboardListEl.innerHTML = leaderboard
+      .map(
+        (entry) =>
+          `<li><strong>${entry.username}</strong> — ${entry.bestScore} 🍎</li>`
+      )
+      .join('');
   }
 
   function randomFood() {
@@ -450,7 +507,20 @@ export function openSnakeGame(container) {
   function triggerGameOver() {
     mode = 'gameover';
     stopTimer();
+    const player = localStorage.getItem('brokulgames_user');
     finalStatsEl.textContent = `🍎 ${score}  •  ⏱️ ${formatTime(elapsedSeconds)}`;
+
+    if (player) {
+      saveSnakeBestScore(player, score).then(({ bestScore, updated }) => {
+        finalStatsEl.textContent = updated
+          ? `🍎 ${score}  •  ⏱️ ${formatTime(elapsedSeconds)}  •  🏆 Nowy rekord: ${bestScore}`
+          : `🍎 ${score}  •  ⏱️ ${formatTime(elapsedSeconds)}  •  🏆 Rekord: ${bestScore}`;
+        renderLeaderboard();
+      });
+    } else {
+      renderLeaderboard();
+    }
+
     gameOverOverlay.classList.remove('hidden');
   }
 
@@ -702,11 +772,11 @@ export function openSnakeGame(container) {
   startBtn.addEventListener('click', startGame);
   restartBtn.addEventListener('click', startGame);
   backBtn.addEventListener('click', goToLobby);
-  closeBtn.addEventListener('click', goToLobby);
 
   resetState();
   mode = 'menu';
   lobbyBar.classList.remove('hidden');
   gameOverOverlay.classList.add('hidden');
+  renderLeaderboard();
   animId = requestAnimationFrame(frame);
 }
