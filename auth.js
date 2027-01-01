@@ -162,3 +162,13 @@ loginForm.addEventListener('submit', async (e) => {
 });
 
 logoutBtn.addEventListener('click', leavePortal);
+
+const gameHost = document.getElementById('game-host');
+
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-start-game="snake"]');
+  if (!btn || !gameHost) return;
+
+  const { openSnakeGame } = await import('./snake.js');
+  openSnakeGame(gameHost);
+});

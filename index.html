@@ -155,9 +155,32 @@
         <button type="button" class="tab-pill">💚 Polubione</button>
       </div>
 
-      <section id="games-grid" class="games-grid"></section>
+      <section id="games-grid" class="games-grid">
+        <article class="game-card">
+          <div class="game-art art-1">
+            <div class="art-top">
+              <span class="badge-new">Nowość</span>
+              <span class="badge-ver">v1.0.0</span>
+            </div>
+            <div class="art-emoji">🐍</div>
+          </div>
+          <div class="game-body">
+            <h3 class="game-title">Snake</h3>
+            <div class="game-meta">
+              <span>🎮 Klasyczna gra</span>
+              <span>🟢 gotowa</span>
+            </div>
+            <div class="game-footer">
+              <span class="game-stats">Sterowanie: strzałki</span>
+              <button type="button" class="play-arrow" data-start-game="snake" title="Zagraj">→</button>
+            </div>
+          </div>
+        </article>
+      </section>
     </main>
   </div>
+
+  <div id="game-host"></div>
 
   <script type="module" src="auth.js"></script>
 </body>
