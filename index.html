@@ -370,4 +370,705 @@
       place-items: center;
       color: #11142c;
       font-size: 0.95rem;
-    
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--accent-yellow);
+      color: #14172a;
+      font-weight: 800;
+    }
+
+    .sidebar-bottom {
+      display: grid;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .dot-online {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      flex-shrink: 0;
+    }
+
+    .btn-logout {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-logout:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .portal-main {
+      padding: 22px 28px 48px;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .ai-strip {
+      flex: 1;
+      max-width: 560px;
+      margin: 0 auto;
+      background: #1c2246;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    .ai-pill {
+      background: var(--accent-yellow);
+      color: #14172a;
+      font-weight: 800;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(120deg, #1b224c 0%, #272357 55%, #192647 100%);
+      border: 1px solid rgba(250, 204, 21, 0.25);
+      border-radius: 22px;
+      padding: 34px 28px;
+      text-align: center;
+      margin-bottom: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-yellow);
+      margin-bottom: 6px;
+    }
+
+    .hero-year {
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--accent-yellow);
+      margin: 0 0 8px;
+      text-shadow: 0 6px 24px rgba(250, 204, 21, 0.25);
+    }
+
+    .hero-sub {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.96rem;
+    }
+
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-pill.active {
+      background: var(--accent-yellow);
+      color: #14172a;
+      border-color: transparent;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(250, 204, 21, 0.45);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .game-art {
+      height: 150px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .art-1 { background: linear-gradient(135deg, #52b788 0%, #2d6a4f 100%); }
+    .art-2 { background: linear-gradient(135deg, #38bdf8 0%, #fb7185 100%); }
+    .art-3 { background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%); }
+
+    .art-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-new {
+      background: var(--accent-yellow);
+      color: #14172a;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-ver {
+      background: rgba(11, 13, 30, 0.72);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .art-emoji {
+      font-size: 2.6rem;
+      text-align: center;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.25));
+    }
+
+    .game-body {
+      padding: 15px 16px 16px;
+    }
+
+    .game-title {
+      margin: 0 0 8px;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .game-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .game-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .game-stats {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .play-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-yellow);
+      color: #14172a;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 860px) {
+      .auth-layout {
+        grid-template-columns: 1fr;
+      }
+      .portal-shell.active {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= EKRAN PRZED ZALOGOWANIEM ================= -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-layout">
+      <!-- LEWA STRONA: LOGOWANIE / REJESTRACJA -->
+      <div class="auth-left">
+        <div class="auth-brand">
+          <span>🥦</span>
+          <span>BrokułGames</span>
+        </div>
+
+        <!-- FORMULARZ LOGOWANIA -->
+        <div id="login-view" class="auth-mode-switch">
+          <h1>Zaloguj się</h1>
+          <p class="auth-subtitle">Wpisz swój nick i hasło, aby wejść do strefy gier.</p>
+
+          <form id="login-form">
+            <div class="field-group">
+              <label for="login-username">Nazwa użytkownika</label>
+              <div class="input-wrap">
+                <input id="login-username" type="text" class="no-eye" placeholder="Twój nick gracza" required />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="login-password">Hasło</label>
+              <div class="input-wrap">
+                <input id="login-password" type="password" placeholder="Wpisz hasło" required />
+                <button type="button" class="eye-btn" data-target="login-password" aria-label="Pokaż lub ukryj hasło" title="Pokaż / ukryj hasło">👁️</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-yellow">Zaloguj się</button>
+            <div id="login-msg" class="auth-msg"></div>
+          </form>
+
+          <div class="switch-line">
+            Nie masz konta?
+            <button type="button" id="go-register" class="link-btn">Zarejestruj się</button>
+          </div>
+        </div>
+
+        <!-- FORMULARZ REJESTRACJI -->
+        <div id="register-view" class="auth-mode-switch" style="display:none;">
+          <h1>Zarejestruj się</h1>
+          <p class="auth-subtitle">Utwórz konto gracza i zapisz swój profil w bazie.</p>
+
+          <form id="register-form">
+            <div class="field-group">
+              <label for="reg-username">Nazwa użytkownika</label>
+              <div class="input-wrap">
+                <input id="reg-username" type="text" class="no-eye" minlength="3" maxlength="24" placeholder="np. BrokulowyGracz" required />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="reg-password">Hasło</label>
+              <div class="input-wrap">
+                <input id="reg-password" type="password" minlength="4" placeholder="Minimum 4 znaki" required />
+                <button type="button" class="eye-btn" data-target="reg-password" aria-label="Pokaż lub ukryj hasło" title="Pokaż / ukryj hasło">👁️</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="reg-password-repeat">Powtórz hasło</label>
+              <div class="input-wrap">
+                <input id="reg-password-repeat" type="password" minlength="4" placeholder="Wpisz ponownie to samo hasło" required />
+                <button type="button" class="eye-btn" data-target="reg-password-repeat" aria-label="Pokaż lub ukryj powtórzone hasło" title="Pokaż / ukryj hasło">👁️</button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-yellow">Utwórz konto</button>
+            <div id="reg-msg" class="auth-msg"></div>
+          </form>
+
+          <div class="switch-line">
+            Masz już konto?
+            <button type="button" id="go-login" class="link-btn">Zaloguj się</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAWA STRONA: INFORMACJE O BROKUŁGAMES -->
+      <aside class="auth-right">
+        <div>
+          <div class="info-pill">✨ O PORTALU BROKUŁGAMES</div>
+          <h2>Graj w przeglądarce bez pobierania</h2>
+          <p>
+            BrokułGames to Twój własny portal z grami online, gdzie każde konto gracza jest przechowywane w prawdziwej bazie danych.
+          </p>
+          <ul class="info-list">
+            <li>🎮 Szybkie gry prosto w przeglądarce w jednym miejscu.</li>
+            <li>🔐 Własny nick i bezpiecznie haszowane hasło w bazie Supabase.</li>
+            <li>⚡ Działa 24/7 pod adresem BrokułGames.</li>
+          </ul>
+        </div>
+        <div class="info-footer-note">
+          Wskazówka: użyj „oczka” przy polu hasła, jeśli chcesz sprawdzić wpisane znaki.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= PORTAL PO ZALOGOWANIU ================= -->
+  <div id="portal-shell" class="portal-shell">
+    <aside class="sidebar">
+      <div>
+        <div class="logo-top">
+          <span class="logo-badge">🥦</span>
+          <span>BrokułGames</span>
+        </div>
+
+        <nav class="nav-list">
+          <button type="button" class="nav-item active">🎮 Gry</button>
+          <button type="button" class="nav-item">🧩 Aplikacje</button>
+          <button type="button" class="nav-item">👥 Znajomi</button>
+          <button type="button" class="nav-item">🛒 Sklep</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button type="button" class="nav-item">👤 Profil</button>
+        <div class="user-chip">
+          <span class="dot-online"></span>
+          <span id="active-player-name">Gracz</span>
+        </div>
+        <button type="button" id="logout-btn" class="btn-logout">Wyloguj się</button>
+      </div>
+    </aside>
+
+    <main class="portal-main">
+      <div class="top-bar">
+        <div class="ai-strip">
+          <span class="ai-pill">NOWOŚĆ</span>
+          <span>Strefa gier BrokułGames — dodawaj kolejne gry i zapraszaj znajomych!</span>
+        </div>
+      </div>
+
+      <section class="hero-banner">
+        <div class="hero-kicker">SZCZĘŚLIWEGO NOWEGO ROKU!</div>
+        <h1 class="hero-year">2027</h1>
+        <p class="hero-sub">Dużo radości, świetnych wyników i wygranych w 2027 roku — życzy BrokułGames!</p>
+      </section>
+
+      <div class="filter-tabs">
+        <button type="button" class="tab-pill active">🔥 Najlepsze</button>
+        <button type="button" class="tab-pill">💚 Polubione</button>
+      </div>
+
+      <section class="games-grid">
+        <article class="game-card">
+          <div class="game-art art-1">
+            <div class="art-top">
+              <span class="badge-new">Nowość</span>
+              <span class="badge-ver">v1.0.0</span>
+            </div>
+            <div class="art-emoji">🐕🥦</div>
+          </div>
+          <div class="game-body">
+            <h3 class="game-title">Brokułowy pościg</h3>
+            <div class="game-meta">
+              <span>👤 14 osób dziś</span>
+              <span>🟢 w grze</span>
+            </div>
+            <div class="game-footer">
+              <span class="game-stats">👍 94% lubi</span>
+              <button type="button" class="play-arrow" title="Zagraj">→</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art art-2">
+            <div class="art-top">
+              <span class="badge-new">Nowość</span>
+              <span class="badge-ver">v1.2.0</span>
+            </div>
+            <div class="art-emoji">🔥🏝️</div>
+          </div>
+          <div class="game-body">
+            <h3 class="game-title">Podłoga to Lawa</h3>
+            <div class="game-meta">
+              <span>👤 42 osoby dziś</span>
+              <span>🟢 w grze</span>
+            </div>
+            <div class="game-footer">
+              <span class="game-stats">👍 89% lubi</span>
+              <button type="button" class="play-arrow" title="Zagraj">→</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="game-card">
+          <div class="game-art art-3">
+            <div class="art-top">
+              <span class="badge-new">Nowość</span>
+              <span class="badge-ver">v1.0.1</span>
+            </div>
+            <div class="art-emoji">⭐👾</div>
+          </div>
+          <div class="game-body">
+            <h3 class="game-title">Arena Gwiazdek</h3>
+            <div class="game-meta">
+              <span>👤 19 osób dziś</span>
+              <span>🟢 w grze</span>
+            </div>
+            <div class="game-footer">
+              <span class="game-stats">👍 91% lubi</span>
+              <button type="button" class="play-arrow" title="Zagraj">→</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const SUPABASE_URL = 'https://mcyqufxftgdezewicpkq.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_cTy2_-ywn06WmSST1_xlPA_98Sn9qWO';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    const authScreen = document.getElementById('auth-screen');
+    const portalShell = document.getElementById('portal-shell');
+    const loginView = document.getElementById('login-view');
+    const registerView = document.getElementById('register-view');
+    const goRegisterBtn = document.getElementById('go-register');
+    const goLoginBtn = document.getElementById('go-login');
+
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const loginMsg = document.getElementById('login-msg');
+    const regMsg = document.getElementById('reg-msg');
+    const activePlayerName = document.getElementById('active-player-name');
+    const logoutBtn = document.getElementById('logout-btn');
+
+    // Przełączanie widoku Logowanie <-> Rejestracja z animacją
+    function showAuthMode(mode) {
+      loginMsg.textContent = '';
+      regMsg.textContent = '';
+
+      if (mode === 'register') {
+        loginView.style.display = 'none';
+        registerView.style.display = 'block';
+        registerView.style.animation = 'none';
+        void registerView.offsetWidth;
+        registerView.style.animation = 'formFade 0.24s ease';
+      } else {
+        registerView.style.display = 'none';
+        loginView.style.display = 'block';
+        loginView.style.animation = 'none';
+        void loginView.offsetWidth;
+        loginView.style.animation = 'formFade 0.24s ease';
+      }
+    }
+
+    goRegisterBtn.addEventListener('click', () => showAuthMode('register'));
+    goLoginBtn.addEventListener('click', () => showAuthMode('login'));
+
+    // Przyciski "oczka" do pokazywania / ukrywania haseł
+    document.querySelectorAll('.eye-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inputId = btn.getAttribute('data-target');
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        btn.textContent = isHidden ? '🙈' : '👁️';
+      });
+    });
+
+    async function hashPassword(password) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(password);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function enterPortal(username, instant = false) {
+      activePlayerName.textContent = username;
+      localStorage.setItem('brokulgames_user', username);
+
+      if (instant) {
+        authScreen.style.display = 'none';
+        portalShell.classList.add('active');
+        return;
+      }
+
+      authScreen.classList.add('is-leaving');
+      setTimeout(() => {
+        authScreen.style.display = 'none';
+        authScreen.classList.remove('is-leaving');
+        portalShell.classList.add('active');
+      }, 260);
+    }
+
+    function leavePortal() {
+      localStorage.removeItem('brokulgames_user');
+      portalShell.classList.remove('active');
+      authScreen.style.display = 'flex';
+      authScreen.style.animation = 'none';
+      void authScreen.offsetWidth;
+      authScreen.style.animation = 'screenEnter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both';
+      showAuthMode('login');
+    }
+
+    const savedUser = localStorage.getItem('brokulgames_user');
+    if (savedUser) {
+      enterPortal(savedUser, true);
+    }
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      regMsg.className = 'auth-msg';
+      regMsg.textContent = 'Tworzenie konta...';
+
+      const username = document.getElementById('reg-username').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const passwordRepeat = document.getElementById('reg-password-repeat').value;
+
+      if (password !== passwordRepeat) {
+        regMsg.className = 'auth-msg err';
+        regMsg.textContent = 'Hasła nie są takie same. Popraw powtórzenie hasła.';
+        return;
+      }
+
+      try {
+        const passwordHash = await hashPassword(password);
+        const { error } = await supabase
+          .from('players')
+          .insert([{ username, password_hash: passwordHash }]);
+
+        if (error) {
+          regMsg.className = 'auth-msg err';
+          regMsg.textContent = error.code === '23505'
+            ? 'Taki nick już istnieje — wybierz inny.'
+            : `Błąd rejestracji: ${error.message}`;
+          return;
+        }
+
+        regMsg.className = 'auth-msg ok';
+        regMsg.textContent = 'Konto utworzone! Przełączam na logowanie...';
+        registerForm.reset();
+
+        setTimeout(() => {
+          showAuthMode('login');
+          document.getElementById('login-username').value = username;
+          loginMsg.className = 'auth-msg ok';
+          loginMsg.textContent = 'Konto gotowe — wpisz hasło i zaloguj się.';
+        }, 650);
+      } catch {
+        regMsg.className = 'auth-msg err';
+        regMsg.textContent = 'Wystąpił błąd połączenia z bazą.';
+      }
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginMsg.className = 'auth-msg';
+      loginMsg.textContent = 'Logowanie...';
+
+      const username = document.getElementById('login-username').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      try {
+        const passwordHash = await hashPassword(password);
+        const { data, error } = await supabase
+          .from('players')
+          .select('username, password_hash')
+          .eq('username', username)
+          .maybeSingle();
+
+        if (error) {
+          loginMsg.className = 'auth-msg err';
+          loginMsg.textContent = `Błąd logowania: ${error.message}`;
+          return;
+        }
+
+        if (!data || data.password_hash !== passwordHash) {
+          loginMsg.className = 'auth-msg err';
+          loginMsg.textContent = 'Nieprawidłowa nazwa użytkownika lub hasło.';
+          return;
+        }
+
+        loginMsg.className = 'auth-msg ok';
+        loginMsg.textContent = `Witaj, ${data.username}!`;
+        loginForm.reset();
+
+        setTimeout(() => {
+          enterPortal(data.username, false);
+        }, 280);
+      } catch {
+        loginMsg.className = 'auth-msg err';
+        loginMsg.textContent = 'Wystąpił błąd połączenia z bazą.';
+      }
+    });
+
+    logoutBtn.addEventListener('click', leavePortal);
+  </script>
+</body>
+</html>
