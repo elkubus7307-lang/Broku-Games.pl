@@ -1006,7 +1006,7 @@
         if (error) {
           regMsg.className = 'auth-msg err';
           regMsg.textContent = error.code === '23505'
-            ? 'Taki nick już istnieje —  wybierz inny.'
+            ? 'Taki nick już istnieje — wybierz inny.'
             : `Błąd rejestracji: ${error.message}`;
           return;
         }
