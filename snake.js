@@ -1,6 +1,7 @@
 import { getSnakeLeaderboard, saveSnakeBestScore } from './db.js';
 
 const GRID_COUNT = 17;
+const LOCAL_BEST_KEY = 'brokulgames_snake_best';
 
 export function openSnakeGame(container) {
   if (!container) return;
@@ -244,7 +245,6 @@ export function openSnakeGame(container) {
         transform: scale(0.98);
       }
 
-      /* Dolny pasek przycisków (SKLEP, RANKING) */
       .snake-bottom-actions {
         display: flex;
         align-items: center;
@@ -296,7 +296,6 @@ export function openSnakeGame(container) {
         box-shadow: 0 2px 0 #162312;
       }
 
-      /* Modal RANKING w stylu z obrazka */
       #snake-rank-modal {
         position: fixed;
         inset: 0;
@@ -531,7 +530,7 @@ export function openSnakeGame(container) {
         <canvas id="snake-canvas"></canvas>
 
         <div id="snake-lobby-bar" class="snake-lobby-bar">
-          <div class="snake-subtitle">Steruj strzałkami lub WASD</div>
+          <div class="snake-subtitle" id="snake-lobby-best">Steruj strzałkami lub WASD</div>
           <button id="snake-start-btn" class="snake-primary-btn" type="button">▶ ZAGRAJ</button>
         </div>
 
@@ -576,6 +575,7 @@ export function openSnakeGame(container) {
   const timerEl = document.getElementById('snake-timer');
   const backBtn = document.getElementById('snake-back');
   const lobbyBar = document.getElementById('snake-lobby-bar');
+  const lobbyBestEl = document.getElementById('snake-lobby-best');
   const gameOverOverlay = document.getElementById('snake-gameover-overlay');
   const startBtn = document.getElementById('snake-start-btn');
   const restartBtn = document.getElementById('snake-restart-btn');
@@ -590,6 +590,37 @@ export function openSnakeGame(container) {
   let activeRankTab = 'classic';
   let tileSize = 32;
   let canvasSize = GRID_COUNT * tileSize;
+
+  function getLocalBest() {
+    try {
+      const raw = localStorage.getItem(LOCAL_BEST_KEY);
+      const parsed = Number(raw);
+      return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function saveLocalBest(candidateScore) {
+    const clean = Math.max(0, Number(candidateScore) || 0);
+    const current = getLocalBest();
+    const isNewRecord = clean > current;
+    const nextBest = isNewRecord ? clean : current;
+    try {
+      localStorage.setItem(LOCAL_BEST_KEY, String(nextBest));
+    } catch {
+      // Ignoruj błąd zapisu localStorage
+    }
+    return { bestScore: nextBest, isNewRecord };
+  }
+
+  function updateLobbyBestText() {
+    const localBest = getLocalBest();
+    lobbyBestEl.textContent =
+      localBest > 0
+        ? `Steruj strzałkami lub WASD  •  🏆 Rekord: ${localBest}`
+        : 'Steruj strzałkami lub WASD';
+  }
 
   function resizeBoard() {
     const maxW = window.innerWidth - 48;
@@ -787,25 +818,27 @@ export function openSnakeGame(container) {
 
     const finalScore = score;
     const finalTime = formatTime(elapsedSeconds);
-    const player = getActivePlayer();
+    const { bestScore: localBest, isNewRecord } = saveLocalBest(finalScore);
+    updateLobbyBestText();
 
-    finalStatsEl.textContent = `🍎 ${finalScore}  •  ⏱️ ${finalTime}`;
+    finalStatsEl.textContent = isNewRecord
+      ? `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${localBest}`
+      : `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${localBest}`;
     gameOverOverlay.classList.remove('hidden');
 
+    const player = getActivePlayer();
     if (!player) {
-      finalStatsEl.textContent = `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  ⚠️ Brak zalogowanego gracza`;
       renderLeaderboard();
       return;
     }
 
-    saveSnakeBestScore(player, finalScore).then(({ bestScore, updated, error }) => {
-      if (error) {
-        finalStatsEl.textContent = `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  ⚠️ ${escapeHtml(error.message || 'Błąd zapisu')}`;
-      } else {
-        finalStatsEl.textContent = updated
-          ? `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${bestScore}`
-          : `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${bestScore}`;
-      }
+    saveSnakeBestScore(player, finalScore).then(({ bestScore, updated }) => {
+      const topBest = Math.max(localBest, Number(bestScore) || 0);
+      saveLocalBest(topBest);
+      updateLobbyBestText();
+      finalStatsEl.textContent = updated || isNewRecord
+        ? `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${topBest}`
+        : `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${topBest}`;
       renderLeaderboard();
     });
   }
@@ -1065,7 +1098,7 @@ export function openSnakeGame(container) {
   backBtn.addEventListener('click', goToLobby);
 
   shopBtn.addEventListener('click', () => {
-    // Na razie sam przycisk SKLEP bez menu
+    // Sam przycisk SKLEP bez własnego menu
   });
 
   rankBtn.addEventListener('click', () => {
@@ -1092,6 +1125,7 @@ export function openSnakeGame(container) {
   });
 
   resetState();
+  updateLobbyBestText();
   mode = 'menu';
   lobbyBar.classList.remove('hidden');
   gameOverOverlay.classList.add('hidden');

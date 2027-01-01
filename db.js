@@ -87,7 +87,7 @@ export async function saveSnakeBestScore(username, score) {
   }
 
   if (!row) {
-    return { bestScore: 0, updated: false, error: { message: 'Nie znaleziono gracza w tabeli players' } };
+    return { bestScore: 0, updated: false, error: { message: 'Brak gracza w tabeli players' } };
   }
 
   const currentBest = Number(row.snake_best_score ?? 0);
