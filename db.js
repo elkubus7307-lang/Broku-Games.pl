@@ -14,64 +14,53 @@ export async function hashPassword(password) {
 }
 
 export async function registerPlayer(username, password) {
+  const cleanUsername = String(username || '').trim();
   const passwordHash = await hashPassword(password);
-  const { error } = await supabase
-    .from('players')
-    .insert([{ username, password_hash: passwordHash, snake_best_score: 0 }]);
+
+  const { error } = await supabase.rpc('register_player', {
+    p_username: cleanUsername,
+    p_password_hash: passwordHash,
+  });
+
+  if (error) {
+    console.error('Błąd rejestracji gracza (RPC):', error);
+  }
 
   return { error };
 }
 
 export async function findPlayerByUsername(username) {
-  const { data, error } = await supabase
-    .from('players')
-    .select('username, password_hash')
-    .eq('username', username)
-    .maybeSingle();
-
-  return { data, error };
-}
-
-async function resolvePlayerRow(username) {
-  if (!username) return { row: null, error: null };
-
-  const exact = await supabase
-    .from('players')
-    .select('id, username, snake_best_score')
-    .eq('username', username)
-    .maybeSingle();
-
-  if (exact.error) {
-    return { row: null, error: exact.error };
-  }
-  if (exact.data) {
-    return { row: exact.data, error: null };
+  const cleanUsername = String(username || '').trim();
+  if (!cleanUsername) {
+    return { data: null, error: null };
   }
 
-  const caseInsensitive = await supabase
-    .from('players')
-    .select('id, username, snake_best_score')
-    .ilike('username', username)
-    .limit(1)
-    .maybeSingle();
+  const { data, error } = await supabase.rpc('find_player_auth', {
+    p_username: cleanUsername,
+  });
 
-  if (caseInsensitive.error) {
-    return { row: null, error: caseInsensitive.error };
+  if (error) {
+    console.error('Błąd wyszukiwania gracza (RPC):', error);
+    return { data: null, error };
   }
 
-  return { row: caseInsensitive.data || null, error: null };
+  const row = Array.isArray(data) ? data[0] || null : data || null;
+  return { data: row, error: null };
 }
 
 export async function getSnakeBestScore(username) {
   if (!username) return { bestScore: 0, error: null };
 
-  const { row, error } = await resolvePlayerRow(username);
+  const { data, error } = await supabase.rpc('get_snake_best_score', {
+    p_username: username,
+  });
+
   if (error) {
-    console.error('Błąd pobierania rekordu Snake:', error);
+    console.error('Błąd pobierania rekordu Snake (RPC):', error);
     return { bestScore: 0, error };
   }
 
-  return { bestScore: Number(row?.snake_best_score ?? 0), error: null };
+  return { bestScore: Number(data ?? 0), error: null };
 }
 
 export async function saveSnakeBestScore(username, score) {
@@ -80,53 +69,40 @@ export async function saveSnakeBestScore(username, score) {
     return { bestScore: cleanScore, updated: false, error: null };
   }
 
-  const { row, error: readError } = await resolvePlayerRow(username);
-  if (readError) {
-    console.error('Błąd odczytu gracza przy zapisie rekordu:', readError);
-    return { bestScore: 0, updated: false, error: readError };
-  }
+  const { bestScore: currentBest } = await getSnakeBestScore(username);
 
-  if (!row) {
-    return { bestScore: 0, updated: false, error: { message: 'Brak gracza w tabeli players' } };
-  }
-
-  const currentBest = Number(row.snake_best_score ?? 0);
-  if (cleanScore <= currentBest) {
-    return { bestScore: currentBest, updated: false, error: null };
-  }
-
-  const matchCol = row.id !== undefined && row.id !== null ? 'id' : 'username';
-  const matchVal = row.id !== undefined && row.id !== null ? row.id : row.username;
-
-  const { error } = await supabase
-    .from('players')
-    .update({ snake_best_score: cleanScore })
-    .eq(matchCol, matchVal);
+  const { data, error } = await supabase.rpc('update_snake_best_score', {
+    p_username: username,
+    p_score: cleanScore,
+  });
 
   if (error) {
-    console.error('Błąd zapisywania rekordu Snake:', error);
+    console.error('Błąd zapisywania rekordu Snake (RPC):', error);
     return { bestScore: currentBest, updated: false, error };
   }
 
-  return { bestScore: cleanScore, updated: true, error: null };
+  const newBest = Number(data ?? currentBest);
+  return {
+    bestScore: newBest,
+    updated: newBest > currentBest,
+    error: null,
+  };
 }
 
 export async function getSnakeLeaderboard(limit = 15) {
-  const { data, error } = await supabase
-    .from('players')
-    .select('username, snake_best_score')
-    .order('snake_best_score', { ascending: false })
-    .limit(limit);
+  const { data, error } = await supabase.rpc('get_snake_leaderboard', {
+    p_limit: limit,
+  });
 
   if (error) {
-    console.error('Błąd pobierania rankingu Snake:', error);
+    console.error('Błąd pobierania rankingu Snake (RPC):', error);
     return { leaderboard: [], error };
   }
 
   return {
     leaderboard: (data || []).map((row) => ({
       username: row.username,
-      bestScore: Number(row.snake_best_score ?? 0),
+      bestScore: Number(row.best_score ?? 0),
     })),
     error: null,
   };
