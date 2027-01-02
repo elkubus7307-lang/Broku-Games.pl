@@ -2,6 +2,61 @@ import { getSnakeLeaderboard, saveSnakeBestScore } from './db.js';
 
 const GRID_COUNT = 17;
 const LOCAL_BEST_KEY = 'brokulgames_snake_best';
+const LOCAL_COINS_KEY = 'brokulgames_snake_coins';
+const LOCAL_OWNED_SKINS_KEY = 'brokulgames_snake_owned_skins';
+const LOCAL_ACTIVE_SKIN_KEY = 'brokulgames_snake_active_skin';
+
+const SNAKE_SKINS = [
+  {
+    id: 'classic',
+    name: 'Klasyczny',
+    price: 0,
+    outer: '#4876ec',
+    inner: '#5b8bf5',
+    preview: 'linear-gradient(135deg, #4876ec, #5b8bf5)',
+  },
+  {
+    id: 'emerald',
+    name: 'Szmaragd',
+    price: 20,
+    outer: '#059669',
+    inner: '#34d399',
+    preview: 'linear-gradient(135deg, #059669, #34d399)',
+  },
+  {
+    id: 'grape',
+    name: 'Ametyst',
+    price: 35,
+    outer: '#7c3aed',
+    inner: '#c084fc',
+    preview: 'linear-gradient(135deg, #7c3aed, #c084fc)',
+  },
+  {
+    id: 'lava',
+    name: 'Lawa',
+    price: 50,
+    outer: '#dc2626',
+    inner: '#fb923c',
+    preview: 'linear-gradient(135deg, #dc2626, #fb923c)',
+  },
+  {
+    id: 'gold',
+    name: 'Złoty',
+    price: 80,
+    outer: '#ca8a04',
+    inner: '#fde047',
+    preview: 'linear-gradient(135deg, #ca8a04, #fde047)',
+  },
+  {
+    id: 'rainbow',
+    name: 'Tęczowy',
+    price: 120,
+    rainbow: true,
+    outer: '#ec4899',
+    inner: '#facc15',
+    preview: 'linear-gradient(135deg, #ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7)',
+  },
+];
 
 export function openSnakeGame(container) {
   if (!container) return;
@@ -59,6 +114,7 @@ export function openSnakeGame(container) {
         display: flex;
         align-items: center;
         gap: 10px;
+        flex-wrap: wrap;
       }
 
       .snake-back-btn {
@@ -139,6 +195,11 @@ export function openSnakeGame(container) {
         backdrop-filter: blur(6px);
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
         user-select: none;
+      }
+
+      .snake-hud-pill.coins {
+        border-color: rgba(250, 204, 21, 0.55);
+        color: #fef08a;
       }
 
       #snake-board-wrap {
@@ -296,7 +357,8 @@ export function openSnakeGame(container) {
         box-shadow: 0 2px 0 #162312;
       }
 
-      #snake-rank-modal {
+      #snake-rank-modal,
+      #snake-shop-modal {
         position: fixed;
         inset: 0;
         z-index: 10050;
@@ -309,7 +371,8 @@ export function openSnakeGame(container) {
         box-sizing: border-box;
       }
 
-      #snake-rank-modal.hidden {
+      #snake-rank-modal.hidden,
+      #snake-shop-modal.hidden {
         display: none;
       }
 
@@ -351,7 +414,7 @@ export function openSnakeGame(container) {
         text-transform: uppercase;
       }
 
-      #snake-rank-close {
+      .snake-modal-close {
         width: 40px;
         height: 40px;
         border-radius: 50%;
@@ -369,7 +432,7 @@ export function openSnakeGame(container) {
         transition: transform 0.15s ease, background 0.15s ease;
       }
 
-      #snake-rank-close:hover {
+      .snake-modal-close:hover {
         background: #fee2e2;
         transform: scale(1.06);
       }
@@ -450,20 +513,9 @@ export function openSnakeGame(container) {
         color: #1f2937;
       }
 
-      .snake-rank-pos.pos-1 {
-        background: #f5b927;
-        color: #1c2817;
-      }
-
-      .snake-rank-pos.pos-2 {
-        background: #cbd5e1;
-        color: #1e293b;
-      }
-
-      .snake-rank-pos.pos-3 {
-        background: #d9824b;
-        color: #1c1917;
-      }
+      .snake-rank-pos.pos-1 { background: #f5b927; color: #1c2817; }
+      .snake-rank-pos.pos-2 { background: #cbd5e1; color: #1e293b; }
+      .snake-rank-pos.pos-3 { background: #d9824b; color: #1c1917; }
 
       .snake-rank-avatar {
         width: 34px;
@@ -505,6 +557,101 @@ export function openSnakeGame(container) {
         font-weight: 800;
         color: #374151;
       }
+
+      /* SKLEP */
+      .snake-shop-balance {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 16px;
+        background: #efe2be;
+        border-bottom: 2px solid rgba(29, 43, 24, 0.18);
+        font-weight: 900;
+        color: #1c2817;
+        font-size: 1rem;
+      }
+
+      .snake-shop-grid {
+        padding: 16px;
+        overflow-y: auto;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .snake-skin-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 14px;
+        border: 2px solid #24331e;
+        background: #fffdf5;
+        box-shadow: 0 3px 0 rgba(29, 43, 24, 0.25);
+        text-align: center;
+      }
+
+      .snake-skin-card.equipped {
+        background: #fef9c3;
+        border-color: #ca8a04;
+      }
+
+      .snake-skin-preview {
+        width: 100%;
+        height: 36px;
+        border-radius: 999px;
+        border: 2px solid #24331e;
+        box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.16);
+      }
+
+      .snake-skin-name {
+        font-weight: 900;
+        font-size: 1rem;
+        color: #1c2817;
+      }
+
+      .snake-skin-btn {
+        width: 100%;
+        height: 34px;
+        border-radius: 10px;
+        border: 2px solid #24331e;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 2px 0 #24331e;
+        transition: transform 0.12s ease, filter 0.12s ease;
+      }
+
+      .snake-skin-btn.buy {
+        background: #facc15;
+        color: #1c2817;
+      }
+
+      .snake-skin-btn.equip {
+        background: #86efac;
+        color: #14532d;
+      }
+
+      .snake-skin-btn.equipped {
+        background: #22c55e;
+        color: #ffffff;
+        cursor: default;
+      }
+
+      .snake-skin-btn.disabled {
+        background: #e5e7eb;
+        color: #6b7280;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .snake-skin-btn:not(.disabled):not(.equipped):hover {
+        transform: translateY(-1px);
+        filter: brightness(1.04);
+      }
     `;
     document.head.appendChild(style);
   }
@@ -519,6 +666,10 @@ export function openSnakeGame(container) {
         <div class="snake-hud-pill" title="Zebrane brokuły">
           <span style="font-size:1.25rem;">🥦</span>
           <span id="snake-score">0</span>
+        </div>
+        <div class="snake-hud-pill coins" title="Twoje monety">
+          <span style="font-size:1.15rem;">🪙</span>
+          <span id="snake-coins">0</span>
         </div>
         <div class="snake-hud-pill" title="Czas gry">
           <span style="font-size:1.15rem;">⏱️</span>
@@ -550,11 +701,25 @@ export function openSnakeGame(container) {
         </button>
       </div>
 
+      <div id="snake-shop-modal" class="hidden">
+        <div class="snake-rank-card">
+          <div class="snake-rank-header">
+            <h2 class="snake-rank-heading">SKLEP</h2>
+            <button id="snake-shop-close" class="snake-modal-close" type="button" title="Zamknij sklep">×</button>
+          </div>
+          <div class="snake-shop-balance">
+            <span>Skórki węża (1 🥦 = 1 🪙)</span>
+            <span>🪙 <span id="snake-shop-coins">0</span></span>
+          </div>
+          <div id="snake-shop-grid" class="snake-shop-grid"></div>
+        </div>
+      </div>
+
       <div id="snake-rank-modal" class="hidden">
         <div class="snake-rank-card">
           <div class="snake-rank-header">
             <h2 class="snake-rank-heading">RANKING</h2>
-            <button id="snake-rank-close" type="button" title="Zamknij ranking">×</button>
+            <button id="snake-rank-close" class="snake-modal-close" type="button" title="Zamknij ranking">×</button>
           </div>
           <div class="snake-rank-tabs">
             <button type="button" class="snake-rank-tab active" data-rank-tab="classic">CLASSIC</button>
@@ -572,6 +737,8 @@ export function openSnakeGame(container) {
   const canvas = document.getElementById('snake-canvas');
   const ctx = canvas.getContext('2d');
   const scoreEl = document.getElementById('snake-score');
+  const coinsEl = document.getElementById('snake-coins');
+  const shopCoinsEl = document.getElementById('snake-shop-coins');
   const timerEl = document.getElementById('snake-timer');
   const backBtn = document.getElementById('snake-back');
   const lobbyBar = document.getElementById('snake-lobby-bar');
@@ -581,6 +748,9 @@ export function openSnakeGame(container) {
   const restartBtn = document.getElementById('snake-restart-btn');
   const finalStatsEl = document.getElementById('snake-final-stats');
   const shopBtn = document.getElementById('snake-shop-btn');
+  const shopModal = document.getElementById('snake-shop-modal');
+  const shopCloseBtn = document.getElementById('snake-shop-close');
+  const shopGridEl = document.getElementById('snake-shop-grid');
   const rankBtn = document.getElementById('snake-rank-btn');
   const rankModal = document.getElementById('snake-rank-modal');
   const rankCloseBtn = document.getElementById('snake-rank-close');
@@ -591,6 +761,129 @@ export function openSnakeGame(container) {
   let tileSize = 32;
   let canvasSize = GRID_COUNT * tileSize;
 
+  // --- SYSTEM MONET I SKÓREK ---
+  function getCoins() {
+    try {
+      const parsed = Number(localStorage.getItem(LOCAL_COINS_KEY));
+      return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function setCoins(val) {
+    const clean = Math.max(0, Math.floor(Number(val) || 0));
+    try {
+      localStorage.setItem(LOCAL_COINS_KEY, String(clean));
+    } catch {
+      // Ignoruj błąd zapisu
+    }
+    coinsEl.textContent = String(clean);
+    shopCoinsEl.textContent = String(clean);
+  }
+
+  function addCoins(amount) {
+    setCoins(getCoins() + amount);
+  }
+
+  function getOwnedSkins() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LOCAL_OWNED_SKINS_KEY) || '["classic"]');
+      const arr = Array.isArray(raw) ? raw : ['classic'];
+      if (!arr.includes('classic')) arr.unshift('classic');
+      return arr;
+    } catch {
+      return ['classic'];
+    }
+  }
+
+  function saveOwnedSkins(list) {
+    try {
+      localStorage.setItem(LOCAL_OWNED_SKINS_KEY, JSON.stringify(list));
+    } catch {
+      // Ignoruj błąd zapisu
+    }
+  }
+
+  function getActiveSkinId() {
+    try {
+      const id = localStorage.getItem(LOCAL_ACTIVE_SKIN_KEY) || 'classic';
+      return SNAKE_SKINS.some((s) => s.id === id) ? id : 'classic';
+    } catch {
+      return 'classic';
+    }
+  }
+
+  function setActiveSkinId(id) {
+    try {
+      localStorage.setItem(LOCAL_ACTIVE_SKIN_KEY, id);
+    } catch {
+      // Ignoruj błąd zapisu
+    }
+  }
+
+  function getActiveSkin() {
+    const id = getActiveSkinId();
+    return SNAKE_SKINS.find((s) => s.id === id) || SNAKE_SKINS[0];
+  }
+
+  function renderShop() {
+    const coins = getCoins();
+    const owned = getOwnedSkins();
+    const activeId = getActiveSkinId();
+    shopCoinsEl.textContent = String(coins);
+
+    shopGridEl.innerHTML = SNAKE_SKINS.map((skin) => {
+      const isOwned = owned.includes(skin.id);
+      const isEquipped = activeId === skin.id;
+      const canAfford = coins >= skin.price;
+
+      let btnHtml = '';
+      if (isEquipped) {
+        btnHtml = `<button class="snake-skin-btn equipped" type="button" disabled>✓ Założona</button>`;
+      } else if (isOwned) {
+        btnHtml = `<button class="snake-skin-btn equip" type="button" data-skin-action="equip" data-skin-id="${skin.id}">Załóż</button>`;
+      } else if (canAfford) {
+        btnHtml = `<button class="snake-skin-btn buy" type="button" data-skin-action="buy" data-skin-id="${skin.id}">Kup • 🪙 ${skin.price}</button>`;
+      } else {
+        btnHtml = `<button class="snake-skin-btn disabled" type="button" disabled>🪙 ${skin.price}</button>`;
+      }
+
+      return `
+        <div class="snake-skin-card ${isEquipped ? 'equipped' : ''}">
+          <div class="snake-skin-preview" style="background: ${skin.preview};"></div>
+          <div class="snake-skin-name">${skin.name}</div>
+          ${btnHtml}
+        </div>
+      `;
+    }).join('');
+
+    shopGridEl.querySelectorAll('[data-skin-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.skinAction;
+        const skinId = btn.dataset.skinId;
+        const skin = SNAKE_SKINS.find((s) => s.id === skinId);
+        if (!skin) return;
+
+        if (action === 'buy') {
+          const currentCoins = getCoins();
+          const currentOwned = getOwnedSkins();
+          if (currentCoins >= skin.price && !currentOwned.includes(skin.id)) {
+            setCoins(currentCoins - skin.price);
+            currentOwned.push(skin.id);
+            saveOwnedSkins(currentOwned);
+            setActiveSkinId(skin.id);
+            renderShop();
+          }
+        } else if (action === 'equip') {
+          setActiveSkinId(skin.id);
+          renderShop();
+        }
+      });
+    });
+  }
+
+  // --- REKORD ---
   function getLocalBest() {
     try {
       const raw = localStorage.getItem(LOCAL_BEST_KEY);
@@ -822,8 +1115,8 @@ export function openSnakeGame(container) {
     updateLobbyBestText();
 
     finalStatsEl.textContent = isNewRecord
-      ? `🥦 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${localBest}`
-      : `🥦 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${localBest}`;
+      ? `🥦 ${finalScore} (+${finalScore} 🪙)  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${localBest}`
+      : `🥦 ${finalScore} (+${finalScore} 🪙)  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${localBest}`;
     gameOverOverlay.classList.remove('hidden');
 
     const player = getActivePlayer();
@@ -837,8 +1130,8 @@ export function openSnakeGame(container) {
       saveLocalBest(topBest);
       updateLobbyBestText();
       finalStatsEl.textContent = updated || isNewRecord
-        ? `🥦 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${topBest}`
-        : `🥦 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${topBest}`;
+        ? `🥦 ${finalScore} (+${finalScore} 🪙)  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${topBest}`
+        : `🥦 ${finalScore} (+${finalScore} 🪙)  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${topBest}`;
       renderLeaderboard();
     });
   }
@@ -865,6 +1158,7 @@ export function openSnakeGame(container) {
     if (head.x === food.x && head.y === food.y) {
       score += 1;
       scoreEl.textContent = String(score);
+      addCoins(1); // +1 moneta za każdego brokuła
       food = randomFood();
       prevSnake.push({ ...prevSnake[prevSnake.length - 1] });
     } else {
@@ -924,13 +1218,11 @@ export function openSnakeGame(container) {
     ctx.save();
     ctx.translate(cx, cy);
 
-    // Cień
     ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
     ctx.beginPath();
     ctx.ellipse(0, s * 0.88, s * 0.62, s * 0.22, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Łodyga brokuła
     ctx.fillStyle = '#84cc16';
     ctx.strokeStyle = '#365314';
     ctx.lineWidth = Math.max(1.5, tileSize * 0.045);
@@ -943,7 +1235,6 @@ export function openSnakeGame(container) {
     ctx.fill();
     ctx.stroke();
 
-    // Różyczki brokuła (ciemniejszy obrys / baza)
     const florets = [
       { x: -s * 0.44, y: -s * 0.02, r: s * 0.36 },
       { x: s * 0.44, y: -s * 0.02, r: s * 0.36 },
@@ -959,7 +1250,6 @@ export function openSnakeGame(container) {
       ctx.fill();
     }
 
-    // Jaśniejsze górne kępki
     ctx.fillStyle = '#22c55e';
     for (const f of florets) {
       ctx.beginPath();
@@ -967,7 +1257,6 @@ export function openSnakeGame(container) {
       ctx.fill();
     }
 
-    // Delikatny połysk
     ctx.fillStyle = 'rgba(220, 252, 231, 0.45)';
     ctx.beginPath();
     ctx.arc(-s * 0.28, -s * 0.45, s * 0.14, 0, Math.PI * 2);
@@ -979,6 +1268,7 @@ export function openSnakeGame(container) {
 
   function drawSnake(alpha) {
     const t = mode === 'playing' ? Math.min(1, Math.max(0, alpha)) : 1;
+    const skin = getActiveSkin();
 
     const points = snake.map((curr, i) => {
       const prev = prevSnake[i] || curr;
@@ -990,6 +1280,7 @@ export function openSnakeGame(container) {
 
     if (points.length === 0) return;
 
+    // Cień
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -1003,23 +1294,42 @@ export function openSnakeGame(container) {
     ctx.stroke();
     ctx.restore();
 
+    // Ciało z aktualną skórką
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#4876ec';
-    ctx.lineWidth = tileSize * 0.76;
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y);
-    for (let i = 1; i < points.length; i++) {
-      ctx.lineTo(points[i].x, points[i].y);
-    }
-    ctx.stroke();
 
-    ctx.strokeStyle = '#5b8bf5';
-    ctx.lineWidth = tileSize * 0.42;
-    ctx.stroke();
+    if (skin.rainbow) {
+      for (let i = points.length - 1; i > 0; i--) {
+        const hue = (i * 28 - pulseTime * 140) % 360;
+        ctx.strokeStyle = `hsl(${hue}, 85%, 52%)`;
+        ctx.lineWidth = tileSize * 0.76;
+        ctx.beginPath();
+        ctx.moveTo(points[i].x, points[i].y);
+        ctx.lineTo(points[i - 1].x, points[i - 1].y);
+        ctx.stroke();
+
+        ctx.strokeStyle = `hsl(${hue}, 95%, 68%)`;
+        ctx.lineWidth = tileSize * 0.42;
+        ctx.stroke();
+      }
+    } else {
+      ctx.strokeStyle = skin.outer;
+      ctx.lineWidth = tileSize * 0.76;
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = skin.inner;
+      ctx.lineWidth = tileSize * 0.42;
+      ctx.stroke();
+    }
     ctx.restore();
 
+    // Głowa i oczy
     const head = points[0];
     const angle = Math.atan2(dir.y, dir.x);
 
@@ -1087,9 +1397,15 @@ export function openSnakeGame(container) {
   }
 
   function handleKey(e) {
-    if (e.key === 'Escape' && !rankModal.classList.contains('hidden')) {
-      rankModal.classList.add('hidden');
-      return;
+    if (e.key === 'Escape') {
+      if (!rankModal.classList.contains('hidden')) {
+        rankModal.classList.add('hidden');
+        return;
+      }
+      if (!shopModal.classList.contains('hidden')) {
+        shopModal.classList.add('hidden');
+        return;
+      }
     }
 
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
@@ -1120,7 +1436,18 @@ export function openSnakeGame(container) {
   backBtn.addEventListener('click', goToLobby);
 
   shopBtn.addEventListener('click', () => {
-    // Sam przycisk SKLEP bez własnego menu
+    shopModal.classList.remove('hidden');
+    renderShop();
+  });
+
+  shopCloseBtn.addEventListener('click', () => {
+    shopModal.classList.add('hidden');
+  });
+
+  shopModal.addEventListener('click', (e) => {
+    if (e.target === shopModal) {
+      shopModal.classList.add('hidden');
+    }
   });
 
   rankBtn.addEventListener('click', () => {
@@ -1146,6 +1473,8 @@ export function openSnakeGame(container) {
     });
   });
 
+  // Inicjalizacja
+  setCoins(getCoins());
   resetState();
   updateLobbyBestText();
   mode = 'menu';
