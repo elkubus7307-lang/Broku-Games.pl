@@ -516,8 +516,8 @@ export function openSnakeGame(container) {
           <span class="snake-back-arrow">←</span>
           <span class="snake-back-label">Powrót do lobby</span>
         </button>
-        <div class="snake-hud-pill" title="Zebrane jabłka">
-          <span style="font-size:1.25rem;">🍎</span>
+        <div class="snake-hud-pill" title="Zebrane brokuły">
+          <span style="font-size:1.25rem;">🥦</span>
           <span id="snake-score">0</span>
         </div>
         <div class="snake-hud-pill" title="Czas gry">
@@ -536,7 +536,7 @@ export function openSnakeGame(container) {
 
         <div id="snake-gameover-overlay" class="snake-overlay hidden">
           <h2 class="snake-title">KONIEC GRY</h2>
-          <div class="snake-subtitle" id="snake-final-stats">🍎 0  •  ⏱️ 00:00</div>
+          <div class="snake-subtitle" id="snake-final-stats">🥦 0  •  ⏱️ 00:00</div>
           <button id="snake-restart-btn" class="snake-primary-btn" type="button">↻ ZAGRAJ PONOWNIE</button>
         </div>
       </div>
@@ -737,7 +737,7 @@ export function openSnakeGame(container) {
               <span class="snake-rank-avatar">${initial}</span>
               <span class="snake-rank-name">${escapeHtml(entry.username)}</span>
             </div>
-            <span class="snake-rank-score">🍎 ${entry.bestScore}</span>
+            <span class="snake-rank-score">🥦 ${entry.bestScore}</span>
           </div>
         `;
       })
@@ -822,8 +822,8 @@ export function openSnakeGame(container) {
     updateLobbyBestText();
 
     finalStatsEl.textContent = isNewRecord
-      ? `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${localBest}`
-      : `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${localBest}`;
+      ? `🥦 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${localBest}`
+      : `🥦 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${localBest}`;
     gameOverOverlay.classList.remove('hidden');
 
     const player = getActivePlayer();
@@ -837,8 +837,8 @@ export function openSnakeGame(container) {
       saveLocalBest(topBest);
       updateLobbyBestText();
       finalStatsEl.textContent = updated || isNewRecord
-        ? `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${topBest}`
-        : `🍎 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${topBest}`;
+        ? `🥦 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Nowy rekord: ${topBest}`
+        : `🥦 ${finalScore}  •  ⏱️ ${finalTime}  •  🏆 Rekord: ${topBest}`;
       renderLeaderboard();
     });
   }
@@ -915,41 +915,63 @@ export function openSnakeGame(container) {
     }
   }
 
-  function drawApple() {
+  function drawBroccoli() {
     const cx = (food.x + 0.5) * tileSize;
     const cy = (food.y + 0.5) * tileSize;
     const pulse = 1 + Math.sin(pulseTime * 5) * 0.06;
-    const r = tileSize * 0.39 * pulse;
+    const s = tileSize * 0.42 * pulse;
 
     ctx.save();
     ctx.translate(cx, cy);
 
+    // Cień
     ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
     ctx.beginPath();
-    ctx.ellipse(0, r * 0.92, r * 0.7, r * 0.25, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, s * 0.88, s * 0.62, s * 0.22, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#e7471d';
+    // Łodyga brokuła
+    ctx.fillStyle = '#84cc16';
+    ctx.strokeStyle = '#365314';
+    ctx.lineWidth = Math.max(1.5, tileSize * 0.045);
     ctx.beginPath();
-    ctx.arc(0, r * 0.08, r, 0, Math.PI * 2);
+    ctx.moveTo(-s * 0.24, s * 0.05);
+    ctx.lineTo(s * 0.24, s * 0.05);
+    ctx.lineTo(s * 0.18, s * 0.78);
+    ctx.quadraticCurveTo(0, s * 0.86, -s * 0.18, s * 0.78);
+    ctx.closePath();
     ctx.fill();
-
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
-    ctx.beginPath();
-    ctx.ellipse(-r * 0.32, -r * 0.22, r * 0.22, r * 0.36, -0.45, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.strokeStyle = '#6d4c41';
-    ctx.lineWidth = Math.max(2, tileSize * 0.09);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(0, -r * 0.7);
-    ctx.quadraticCurveTo(r * 0.1, -r * 1.15, r * 0.28, -r * 1.12);
     ctx.stroke();
 
-    ctx.fillStyle = '#65a30d';
+    // Różyczki brokuła (ciemniejszy obrys / baza)
+    const florets = [
+      { x: -s * 0.44, y: -s * 0.02, r: s * 0.36 },
+      { x: s * 0.44, y: -s * 0.02, r: s * 0.36 },
+      { x: -s * 0.22, y: -s * 0.34, r: s * 0.38 },
+      { x: s * 0.22, y: -s * 0.34, r: s * 0.38 },
+      { x: 0, y: -s * 0.12, r: s * 0.42 },
+    ];
+
+    ctx.fillStyle = '#15803d';
+    for (const f of florets) {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Jaśniejsze górne kępki
+    ctx.fillStyle = '#22c55e';
+    for (const f of florets) {
+      ctx.beginPath();
+      ctx.arc(f.x - f.r * 0.1, f.y - f.r * 0.14, f.r * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Delikatny połysk
+    ctx.fillStyle = 'rgba(220, 252, 231, 0.45)';
     ctx.beginPath();
-    ctx.ellipse(-r * 0.28, -r * 0.92, r * 0.32, r * 0.16, -0.5, 0, Math.PI * 2);
+    ctx.arc(-s * 0.28, -s * 0.45, s * 0.14, 0, Math.PI * 2);
+    ctx.arc(s * 0.14, -s * 0.46, s * 0.12, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
@@ -1049,7 +1071,7 @@ export function openSnakeGame(container) {
 
     ctx.clearRect(0, 0, canvasSize, canvasSize);
     drawBoard();
-    drawApple();
+    drawBroccoli();
     drawSnake(alpha);
 
     animId = requestAnimationFrame(frame);
