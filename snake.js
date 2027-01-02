@@ -1311,6 +1311,8 @@ export function openSnakeGame(container) {
 
     if (points.length === 0) return;
 
+    const lineW = tileSize * 0.92;
+
     const tracePath = (offsetY = 0) => {
       ctx.beginPath();
       ctx.moveTo(points[0].x, points[0].y + offsetY);
@@ -1322,30 +1324,29 @@ export function openSnakeGame(container) {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
+    ctx.lineWidth = lineW;
 
     ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
-    ctx.lineWidth = tileSize * 0.78;
-    tracePath(tileSize * 0.1);
+    tracePath(tileSize * 0.08);
     ctx.stroke();
 
     if (skin.rainbow) {
       for (let i = points.length - 1; i > 0; i--) {
-        const hue = (i * 26 - pulseTime * 150) % 360;
-        ctx.strokeStyle = `hsl(${hue}, 85%, 52%)`;
-        ctx.lineWidth = tileSize * 0.78;
+        const hue = (i * 22 - pulseTime * 150) % 360;
+        ctx.strokeStyle = `hsl(${hue}, 85%, 54%)`;
         ctx.beginPath();
         ctx.moveTo(points[i].x, points[i].y);
         ctx.lineTo(points[i - 1].x, points[i - 1].y);
         ctx.stroke();
       }
     } else {
-      ctx.strokeStyle = skin.outer;
-      ctx.lineWidth = tileSize * 0.78;
-      tracePath(0);
-      ctx.stroke();
+      const headPt = points[0];
+      const tailPt = points[points.length - 1];
+      const grad = ctx.createLinearGradient(tailPt.x, tailPt.y, headPt.x, headPt.y);
+      grad.addColorStop(0, skin.outer);
+      grad.addColorStop(1, skin.inner);
 
-      ctx.strokeStyle = skin.inner;
-      ctx.lineWidth = tileSize * 0.44;
+      ctx.strokeStyle = grad;
       tracePath(0);
       ctx.stroke();
     }
@@ -1365,19 +1366,19 @@ export function openSnakeGame(container) {
       ctx.lineWidth = Math.max(2, tileSize * 0.06);
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(tileSize * 0.34, 0);
-      ctx.lineTo(tileSize * 0.34 + tongueLen, 0);
-      ctx.moveTo(tileSize * 0.34 + tongueLen, 0);
-      ctx.lineTo(tileSize * 0.34 + tongueLen + tileSize * 0.08, -tileSize * 0.06);
-      ctx.moveTo(tileSize * 0.34 + tongueLen, 0);
-      ctx.lineTo(tileSize * 0.34 + tongueLen + tileSize * 0.08, tileSize * 0.06);
+      ctx.moveTo(tileSize * 0.4, 0);
+      ctx.lineTo(tileSize * 0.4 + tongueLen, 0);
+      ctx.moveTo(tileSize * 0.4 + tongueLen, 0);
+      ctx.lineTo(tileSize * 0.4 + tongueLen + tileSize * 0.08, -tileSize * 0.06);
+      ctx.moveTo(tileSize * 0.4 + tongueLen, 0);
+      ctx.lineTo(tileSize * 0.4 + tongueLen + tileSize * 0.08, tileSize * 0.06);
       ctx.stroke();
     }
 
-    const eyeOffsetX = tileSize * 0.12;
-    const eyeOffsetY = tileSize * 0.22;
-    const eyeR = tileSize * 0.145;
-    const pupilR = tileSize * 0.072;
+    const eyeOffsetX = tileSize * 0.14;
+    const eyeOffsetY = tileSize * 0.24;
+    const eyeR = tileSize * 0.155;
+    const pupilR = tileSize * 0.078;
 
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
