@@ -558,7 +558,6 @@ export function openSnakeGame(container) {
         color: #374151;
       }
 
-      /* SKLEP */
       .snake-shop-balance {
         display: flex;
         align-items: center;
@@ -761,7 +760,6 @@ export function openSnakeGame(container) {
   let tileSize = 32;
   let canvasSize = GRID_COUNT * tileSize;
 
-  // --- SYSTEM MONET I SKÓREK ---
   function getCoins() {
     try {
       const parsed = Number(localStorage.getItem(LOCAL_COINS_KEY));
@@ -775,9 +773,7 @@ export function openSnakeGame(container) {
     const clean = Math.max(0, Math.floor(Number(val) || 0));
     try {
       localStorage.setItem(LOCAL_COINS_KEY, String(clean));
-    } catch {
-      // Ignoruj błąd zapisu
-    }
+    } catch {}
     coinsEl.textContent = String(clean);
     shopCoinsEl.textContent = String(clean);
   }
@@ -800,9 +796,7 @@ export function openSnakeGame(container) {
   function saveOwnedSkins(list) {
     try {
       localStorage.setItem(LOCAL_OWNED_SKINS_KEY, JSON.stringify(list));
-    } catch {
-      // Ignoruj błąd zapisu
-    }
+    } catch {}
   }
 
   function getActiveSkinId() {
@@ -817,9 +811,7 @@ export function openSnakeGame(container) {
   function setActiveSkinId(id) {
     try {
       localStorage.setItem(LOCAL_ACTIVE_SKIN_KEY, id);
-    } catch {
-      // Ignoruj błąd zapisu
-    }
+    } catch {}
   }
 
   function getActiveSkin() {
@@ -883,7 +875,6 @@ export function openSnakeGame(container) {
     });
   }
 
-  // --- REKORD ---
   function getLocalBest() {
     try {
       const raw = localStorage.getItem(LOCAL_BEST_KEY);
@@ -901,9 +892,7 @@ export function openSnakeGame(container) {
     const nextBest = isNewRecord ? clean : current;
     try {
       localStorage.setItem(LOCAL_BEST_KEY, String(nextBest));
-    } catch {
-      // Ignoruj błąd zapisu localStorage
-    }
+    } catch {}
     return { bestScore: nextBest, isNewRecord };
   }
 
@@ -1158,7 +1147,7 @@ export function openSnakeGame(container) {
     if (head.x === food.x && head.y === food.y) {
       score += 1;
       scoreEl.textContent = String(score);
-      addCoins(1); // +1 moneta za każdego brokuła
+      addCoins(1);
       food = randomFood();
       prevSnake.push({ ...prevSnake[prevSnake.length - 1] });
     } else {
@@ -1212,36 +1201,64 @@ export function openSnakeGame(container) {
   function drawBroccoli() {
     const cx = (food.x + 0.5) * tileSize;
     const cy = (food.y + 0.5) * tileSize;
-    const pulse = 1 + Math.sin(pulseTime * 5) * 0.06;
-    const s = tileSize * 0.42 * pulse;
+    const bob = Math.sin(pulseTime * 4.2) * (tileSize * 0.05);
+    const pulse = 1 + Math.sin(pulseTime * 5.2) * 0.07;
+    const s = tileSize * 0.54 * pulse;
 
     ctx.save();
-    ctx.translate(cx, cy);
+    ctx.translate(cx, cy + bob);
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
     ctx.beginPath();
-    ctx.ellipse(0, s * 0.88, s * 0.62, s * 0.22, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, s * 0.82 - bob * 0.6, s * 0.56, s * 0.19, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = '#84cc16';
     ctx.strokeStyle = '#365314';
-    ctx.lineWidth = Math.max(1.5, tileSize * 0.045);
+    ctx.lineWidth = Math.max(1.6, tileSize * 0.045);
+    ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(-s * 0.24, s * 0.05);
-    ctx.lineTo(s * 0.24, s * 0.05);
-    ctx.lineTo(s * 0.18, s * 0.78);
-    ctx.quadraticCurveTo(0, s * 0.86, -s * 0.18, s * 0.78);
+    ctx.moveTo(-s * 0.22, s * 0.08);
+    ctx.lineTo(s * 0.22, s * 0.08);
+    ctx.lineTo(s * 0.17, s * 0.7);
+    ctx.quadraticCurveTo(0, s * 0.84, -s * 0.17, s * 0.7);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
+    ctx.fillStyle = '#a3e635';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.15, s * 0.14);
+    ctx.lineTo(-s * 0.03, s * 0.14);
+    ctx.lineTo(-s * 0.05, s * 0.7);
+    ctx.lineTo(-s * 0.13, s * 0.66);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = '#365314';
+    ctx.lineWidth = Math.max(1.3, tileSize * 0.036);
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.08, s * 0.36);
+    ctx.quadraticCurveTo(-s * 0.28, s * 0.3, -s * 0.34, s * 0.12);
+    ctx.moveTo(s * 0.08, s * 0.36);
+    ctx.quadraticCurveTo(s * 0.28, s * 0.3, s * 0.34, s * 0.12);
+    ctx.stroke();
+
     const florets = [
-      { x: -s * 0.44, y: -s * 0.02, r: s * 0.36 },
-      { x: s * 0.44, y: -s * 0.02, r: s * 0.36 },
-      { x: -s * 0.22, y: -s * 0.34, r: s * 0.38 },
-      { x: s * 0.22, y: -s * 0.34, r: s * 0.38 },
-      { x: 0, y: -s * 0.12, r: s * 0.42 },
+      { x: -s * 0.44, y: -s * 0.02, r: s * 0.34 },
+      { x: s * 0.44, y: -s * 0.02, r: s * 0.34 },
+      { x: -s * 0.25, y: -s * 0.32, r: s * 0.36 },
+      { x: s * 0.25, y: -s * 0.32, r: s * 0.36 },
+      { x: 0, y: -s * 0.42, r: s * 0.32 },
+      { x: 0, y: -s * 0.1, r: s * 0.38 },
     ];
+
+    ctx.fillStyle = '#14532d';
+    for (const f of florets) {
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r + s * 0.045, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.fillStyle = '#15803d';
     for (const f of florets) {
@@ -1253,14 +1270,28 @@ export function openSnakeGame(container) {
     ctx.fillStyle = '#22c55e';
     for (const f of florets) {
       ctx.beginPath();
-      ctx.arc(f.x - f.r * 0.1, f.y - f.r * 0.14, f.r * 0.72, 0, Math.PI * 2);
+      ctx.arc(f.x - f.r * 0.12, f.y - f.r * 0.16, f.r * 0.7, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    ctx.fillStyle = 'rgba(220, 252, 231, 0.45)';
+    ctx.fillStyle = '#4ade80';
+    const bumps = [
+      { x: -s * 0.34, y: -s * 0.42, r: s * 0.11 },
+      { x: -s * 0.08, y: -s * 0.52, r: s * 0.12 },
+      { x: s * 0.22, y: -s * 0.4, r: s * 0.1 },
+      { x: -s * 0.5, y: -s * 0.12, r: s * 0.09 },
+      { x: s * 0.38, y: -s * 0.12, r: s * 0.09 },
+      { x: -s * 0.08, y: -s * 0.18, r: s * 0.12 },
+    ];
+    for (const b of bumps) {
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(220, 252, 231, 0.55)';
     ctx.beginPath();
-    ctx.arc(-s * 0.28, -s * 0.45, s * 0.14, 0, Math.PI * 2);
-    ctx.arc(s * 0.14, -s * 0.46, s * 0.12, 0, Math.PI * 2);
+    ctx.ellipse(-s * 0.12, -s * 0.54, s * 0.15, s * 0.075, -0.35, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
@@ -1272,64 +1303,76 @@ export function openSnakeGame(container) {
 
     const points = snake.map((curr, i) => {
       const prev = prevSnake[i] || curr;
+      const baseX = (prev.x + (curr.x - prev.x) * t + 0.5) * tileSize;
+      const baseY = (prev.y + (curr.y - prev.y) * t + 0.5) * tileSize;
+
+      const wave =
+        mode === 'playing' && i > 0
+          ? Math.sin(pulseTime * 9 - i * 0.85) * (tileSize * 0.045)
+          : 0;
+
+      const dx = curr.x - prev.x;
+      const dy = curr.y - prev.y;
+      const isHoriz = Math.abs(dx) >= Math.abs(dy);
+
       return {
-        x: (prev.x + (curr.x - prev.x) * t + 0.5) * tileSize,
-        y: (prev.y + (curr.y - prev.y) * t + 0.5) * tileSize,
+        x: baseX + (isHoriz ? 0 : wave),
+        y: baseY + (isHoriz ? wave : 0),
       };
     });
 
     if (points.length === 0) return;
 
-    // Cień
     ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
-    ctx.lineWidth = tileSize * 0.78;
-    ctx.beginPath();
-    ctx.moveTo(points[0].x, points[0].y + tileSize * 0.1);
-    for (let i = 1; i < points.length; i++) {
-      ctx.lineTo(points[i].x, points[i].y + tileSize * 0.1);
-    }
-    ctx.stroke();
-    ctx.restore();
-
-    // Ciało z aktualną skórką
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    if (skin.rainbow) {
-      for (let i = points.length - 1; i > 0; i--) {
-        const hue = (i * 28 - pulseTime * 140) % 360;
-        ctx.strokeStyle = `hsl(${hue}, 85%, 52%)`;
-        ctx.lineWidth = tileSize * 0.76;
-        ctx.beginPath();
-        ctx.moveTo(points[i].x, points[i].y);
-        ctx.lineTo(points[i - 1].x, points[i - 1].y);
-        ctx.stroke();
-
-        ctx.strokeStyle = `hsl(${hue}, 95%, 68%)`;
-        ctx.lineWidth = tileSize * 0.42;
-        ctx.stroke();
-      }
-    } else {
-      ctx.strokeStyle = skin.outer;
-      ctx.lineWidth = tileSize * 0.76;
+    for (let i = points.length - 1; i >= 0; i--) {
+      const progress = i / Math.max(1, points.length - 1);
+      const r = tileSize * (0.41 - progress * 0.13);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
       ctx.beginPath();
-      ctx.moveTo(points[0].x, points[0].y);
-      for (let i = 1; i < points.length; i++) {
-        ctx.lineTo(points[i].x, points[i].y);
-      }
-      ctx.stroke();
-
-      ctx.strokeStyle = skin.inner;
-      ctx.lineWidth = tileSize * 0.42;
-      ctx.stroke();
+      ctx.arc(points[i].x, points[i].y + tileSize * 0.1, r, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
 
-    // Głowa i oczy
+    ctx.save();
+    for (let i = points.length - 1; i >= 0; i--) {
+      const p = points[i];
+      const progress = i / Math.max(1, points.length - 1);
+      const r = tileSize * (0.41 - progress * 0.13);
+
+      let outerColor = skin.outer;
+      let innerColor = skin.inner;
+
+      if (skin.rainbow) {
+        const hue = (i * 28 - pulseTime * 150) % 360;
+        outerColor = `hsl(${hue}, 82%, 44%)`;
+        innerColor = `hsl(${hue}, 92%, 62%)`;
+      }
+
+      ctx.fillStyle = outerColor;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = innerColor;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - r * 0.08, r * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (i > 0 && i % 2 === 0 && !skin.rainbow) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(p.x - r * 0.18, p.y - r * 0.34, r * 0.32, r * 0.14, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
     const head = points[0];
     const angle = Math.atan2(dir.y, dir.x);
 
@@ -1337,15 +1380,31 @@ export function openSnakeGame(container) {
     ctx.translate(head.x, head.y);
     ctx.rotate(angle);
 
-    if (Math.sin(pulseTime * 4) > 0.65 && mode === 'playing') {
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(tileSize * 0.34, -tileSize * 0.05, tileSize * 0.24, tileSize * 0.1);
+    if (Math.sin(pulseTime * 4.5) > 0.55 && mode === 'playing') {
+      const tongueLen = tileSize * (0.28 + Math.sin(pulseTime * 18) * 0.05);
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = Math.max(2, tileSize * 0.06);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(tileSize * 0.32, 0);
+      ctx.lineTo(tileSize * 0.32 + tongueLen, 0);
+      ctx.moveTo(tileSize * 0.32 + tongueLen, 0);
+      ctx.lineTo(tileSize * 0.32 + tongueLen + tileSize * 0.08, -tileSize * 0.06);
+      ctx.moveTo(tileSize * 0.32 + tongueLen, 0);
+      ctx.lineTo(tileSize * 0.32 + tongueLen + tileSize * 0.08, tileSize * 0.06);
+      ctx.stroke();
     }
 
-    const eyeOffsetX = tileSize * 0.12;
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+    ctx.beginPath();
+    ctx.arc(tileSize * 0.29, -tileSize * 0.09, tileSize * 0.028, 0, Math.PI * 2);
+    ctx.arc(tileSize * 0.29, tileSize * 0.09, tileSize * 0.028, 0, Math.PI * 2);
+    ctx.fill();
+
+    const eyeOffsetX = tileSize * 0.1;
     const eyeOffsetY = tileSize * 0.22;
-    const eyeR = tileSize * 0.145;
-    const pupilR = tileSize * 0.072;
+    const eyeR = tileSize * 0.15;
+    const pupilR = tileSize * 0.075;
 
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
@@ -1357,6 +1416,12 @@ export function openSnakeGame(container) {
     ctx.beginPath();
     ctx.arc(eyeOffsetX + eyeR * 0.35, -eyeOffsetY, pupilR, 0, Math.PI * 2);
     ctx.arc(eyeOffsetX + eyeR * 0.35, eyeOffsetY, pupilR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(eyeOffsetX + eyeR * 0.5, -eyeOffsetY - pupilR * 0.35, pupilR * 0.32, 0, Math.PI * 2);
+    ctx.arc(eyeOffsetX + eyeR * 0.5, eyeOffsetY - pupilR * 0.35, pupilR * 0.32, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
@@ -1473,7 +1538,6 @@ export function openSnakeGame(container) {
     });
   });
 
-  // Inicjalizacja
   setCoins(getCoins());
   resetState();
   updateLobbyBestText();
